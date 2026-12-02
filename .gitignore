@@ -1,0 +1,17 @@
+# Build output
+/TLRPResourceEditor/bin/
+/TLRPResourceEditor/obj/
+build_log.txt
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# NuGet packages (restored by build_editor.bat)
+/packages/
+
+# Never commit game files or saves
+*.upk
+/savegame[0-9]*
+*.7z

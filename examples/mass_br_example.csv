@@ -1,0 +1,4 @@
+union,unit,monster,br_min,br_max,br2_from_player_br,br2_min,br2_max,br3_from_player_br,br3_min,br3_max,bonus_min,bonus_max,max_br
+# P4 test: first Jhana Fighter very strong in every range, second one weak.
+0,1,Jhana Fighter,50,50,0,50,50,0,50,50,0,0,0
+0,2,Jhana Fighter,1,1,0,1,1,0,1,1,0,0,0
