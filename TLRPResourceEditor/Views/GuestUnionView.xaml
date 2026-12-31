@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="TLRPResourceEditor.Views.GuestUnionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:viewModels="clr-namespace:TLRPResourceEditor.ViewModels"
+             xmlns:pics="clr-namespace:TLRPResourceEditor.Views"
+             Height="705" Width="1010">
+  <UserControl.DataContext>
+    <viewModels:GuestUnionViewModel />
+  </UserControl.DataContext>
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    <Style x:Key="FieldLabel" TargetType="Label">
+      <Setter Property="Foreground" Value="#FF12839A" />
+      <Setter Property="HorizontalContentAlignment" Value="Right" />
+      <Setter Property="Width" Value="110" />
+    </Style>
+  </UserControl.Resources>
+  <Grid Background="#FFF2F5F8">
+    <!-- Party sets (story events / quests) -->
+    <TextBox HorizontalAlignment="Left" Height="24" Margin="10,26,0,0" VerticalAlignment="Top" Width="330"
+             controls:TextBoxHelper.Watermark="Search event or character..." controls:TextBoxHelper.ClearTextButton="True"
+             Text="{Binding FilterString, UpdateSourceTrigger=PropertyChanged}" />
+    <ListBox HorizontalAlignment="Left" Height="642" Margin="10,55,0,0" VerticalAlignment="Top" Width="330" BorderThickness="1" BorderBrush="#ccc"
+             ItemsSource="{Binding PartySetView}" SelectedItem="{Binding SelectedPartySet}" DisplayMemberPath="DisplayName" />
+
+    <Border BorderThickness="1" HorizontalAlignment="Left" Height="300" Margin="355,26,0,0" VerticalAlignment="Top" Width="645" Background="#FFFFFFFF">
+      <Grid>
+        <Label Content="Guest Unions" VerticalAlignment="Top" FontWeight="Bold" />
+        <Rectangle Height="1" Margin="0,25,0,0" Stroke="#FF17A2B8" VerticalAlignment="Top" />
+
+        <Label Content="Unions in this event" Margin="10,32,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Foreground="#FF12839A" />
+        <ListBox HorizontalAlignment="Left" Height="160" Margin="10,58,0,0" VerticalAlignment="Top" Width="200" BorderThickness="1" BorderBrush="#ccc"
+                 ItemsSource="{Binding SelectedPartySet.Unions}" SelectedItem="{Binding SelectedUnion}" DisplayMemberPath="DisplayName" />
+
+        <Label Content="Units in this union" Margin="225,32,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Foreground="#FF12839A" />
+        <ListBox HorizontalAlignment="Left" Height="160" Margin="225,58,0,0" VerticalAlignment="Top" Width="400" BorderThickness="1" BorderBrush="#ccc"
+                 ItemsSource="{Binding SelectedUnion.Slots}" SelectedItem="{Binding SelectedSlot}">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal">
+                <StackPanel.Resources>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                  </Style>
+                </StackPanel.Resources>
+                <pics:GameImage Width="26" Height="26" Margin="0,0,6,0" Portrait="{Binding Unit.Look, FallbackValue=-1}" />
+                <TextBlock Text="{Binding SlotNumber, StringFormat='Slot {0}:  '}" />
+                <TextBlock Text="{Binding Unit.Name}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Unit.BaseRank, StringFormat='   BR {0}'}" />
+                <TextBlock Text="{Binding Unit.Id, StringFormat='   (#{0})'}" Foreground="Gray" />
+                <TextBlock Text="   shared" Foreground="#FFD9822B" Visibility="{Binding IsShared, Converter={StaticResource BoolToVis}}" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Label Content="Formation id:" Margin="10,232,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Foreground="#FF12839A" />
+        <controls:NumericUpDown HorizontalAlignment="Left" VerticalAlignment="Top" Margin="100,233,0,0" Width="110" Height="20"
+                                Minimum="-1" Maximum="32767" Interval="1" Value="{Binding SelectedUnion.Formation}"
+                                IsEnabled="{Binding SelectedUnion, Converter={x:Static viewModels:NotNullConverter.Instance}}" />
+        <TextBlock Margin="225,232,10,0" VerticalAlignment="Top" TextWrapping="Wrap" Foreground="Gray"
+                   Text="-1 = no fixed formation. Change it only if you know the id; a wrong id may break the battle." />
+      </Grid>
+    </Border>
+
+    <!-- Stats of the selected unit -->
+    <Border BorderThickness="1" HorizontalAlignment="Left" Height="360" Margin="355,337,0,0" VerticalAlignment="Top" Width="645" Background="#FFFFFFFF"
+            IsEnabled="{Binding SelectedSlot, Converter={x:Static viewModels:NotNullConverter.Instance}}">
+      <Grid>
+        <Label VerticalAlignment="Top" FontWeight="Bold" Content="{Binding SelectedSlot.Unit, FallbackValue='(select a unit above)', TargetNullValue='(select a unit above)'}" ContentStringFormat="Unit {0}" />
+        <Rectangle Height="1" Margin="0,25,0,0" Stroke="#FF17A2B8" VerticalAlignment="Top" />
+
+        <Border Margin="10,34,10,0" VerticalAlignment="Top" Background="#FFFFF4E5" BorderBrush="#FFD9822B" BorderThickness="1" Padding="6"
+                Visibility="{Binding SelectedSlot.IsShared, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+          <TextBlock TextWrapping="Wrap" Foreground="#FF8A4B08"
+                     Text="Shared character: this slot uses a recruitable character, not a guest-only copy. Changes here also apply wherever this character appears (your party, other events)." />
+        </Border>
+
+        <pics:GameImage HorizontalAlignment="Left" VerticalAlignment="Top" Margin="534,130,0,0" Width="104" Height="104" Portrait="{Binding SelectedSlot.Unit.Look, FallbackValue=-1}" />
+        <Label Content="Battle Rank" Style="{StaticResource FieldLabel}" Margin="10,90,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontWeight="Bold" />
+        <controls:NumericUpDown HorizontalAlignment="Left" VerticalAlignment="Top" Margin="125,91,0,0" Width="110" Height="20" Minimum="0" Maximum="99" Interval="1" Value="{Binding SelectedSlot.Unit.BaseRank}" />
+
+        <Label Content="HP" Style="{StaticResource FieldLabel}" Margin="10,130,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <controls:NumericUpDown HorizontalAlignment="Left" VerticalAlignment="Top" Margin="125,131,0,0" Width="110" Height="20" Minimum="0" Maximum="9999" Interval="1" Value="{Binding SelectedSlot.Unit.BaseHP}" />
+        <Label Content="AP" Style="{StaticResource FieldLabel}" Margin="10,165,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <controls:NumericUpDown HorizontalAlignment="Left" VerticalAlignment="Top" Margin="125,166,0,0" Width="110" Height="20" Minimum="0" Maximum="999" Interval="1" Value="{Binding SelectedSlot.Unit.BaseAP}" />
+        <Label Content="AP Charge" Style="{StaticResource FieldLabel}" Margin="10,200,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <controls:NumericUpDown HorizontalAlignment="Left" VerticalAlignment="Top" Margin="125,201,0,0" Width="110" Height="20" Minimum="0" Maximum="50" Interval="1" Value="{Binding SelectedSlot.Unit.BaseAPCharge}" />
+        <Label Content="Tension" Style="{StaticResource FieldLabel}" Margin="10,235,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <controls:NumericUpDown HorizontalAlignment="Left" VerticalAlignment="Top" Margin="125,236,0,0" Width="110" Height="20" Minimum="0" Maximum="255" Interval="1" Value="{Binding SelectedSlot.Unit.BaseTension}" />
+
+        <Label Content="Strength" Style="{StaticResource FieldLabel}" Margin="300,130,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <controls:NumericUpDown HorizontalAlignment="Left" VerticalAlignment="Top" Margin="415,131,0,0" Width="110" Height="20" Minimum="0" Maximum="255" Interval="1" Value="{Binding SelectedSlot.Unit.BaseStr}" />
+        <Label Content="Intellect" Style="{StaticResource FieldLabel}" Margin="300,165,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <controls:NumericUpDown HorizontalAlignment="Left" VerticalAlignment="Top" Margin="415,166,0,0" Width="110" Height="20" Minimum="0" Maximum="255" Interval="1" Value="{Binding SelectedSlot.Unit.BaseInt}" />
+        <Label Content="Speed" Style="{StaticResource FieldLabel}" Margin="300,200,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <controls:NumericUpDown HorizontalAlignment="Left" VerticalAlignment="Top" Margin="415,201,0,0" Width="110" Height="20" Minimum="0" Maximum="150" Interval="1" Value="{Binding SelectedSlot.Unit.BaseSpd}" />
+        <Label Content="Unique" Style="{StaticResource FieldLabel}" Margin="300,235,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <controls:NumericUpDown HorizontalAlignment="Left" VerticalAlignment="Top" Margin="415,236,0,0" Width="110" Height="20" Minimum="0" Maximum="255" Interval="1" Value="{Binding SelectedSlot.Unit.BaseUnq}" />
+
+        <TextBlock Margin="10,290,10,0" VerticalAlignment="Top" TextWrapping="Wrap" Foreground="Gray"
+                   Text="These are the starting values the game reads when the guest union is created. A save made after the guest joined already holds its own copy, so load a save from before the event to see changes. Click 'Apply to game' (bottom left) when you are done." />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

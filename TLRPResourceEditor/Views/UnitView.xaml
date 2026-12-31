@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="TLRPResourceEditor.Views.UnitView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:system="clr-namespace:System;assembly=mscorlib"
+             xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:viewModels="clr-namespace:TLRPResourceEditor.ViewModels"
+             xmlns:pics="clr-namespace:TLRPResourceEditor.Views"
+             Height="705" Width="1010">
+  <FrameworkElement.DataContext>
+    <viewModels:UnitViewModel />
+  </FrameworkElement.DataContext>
+  <UserControl.Resources>
+    <system:Double x:Key="TabItemFontSize">13</system:Double>
+    <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="#FFD5DCE4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="12,8,12,10" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style x:Key="CardTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#FF0E6B7D" />
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="#FF6B7785" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="FieldName" TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style x:Key="Num" TargetType="controls:NumericUpDown">
+      <Setter Property="Width" Value="100" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Interval" Value="1" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Plain" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="controls:ControlsHelper.ContentCharacterCasing" Value="Normal" />
+      <Setter Property="Padding" Value="8,2" />
+    </Style>
+  </UserControl.Resources>
+
+  <Grid Background="#FFEEF1F4">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="230" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <!-- ===== Character list ===== -->
+    <DockPanel Grid.Column="0" Margin="10,10,8,10">
+      <TextBlock DockPanel.Dock="Top" Text="Pick a character" Style="{StaticResource CardTitle}" Margin="2,0,0,4" />
+      <TextBox DockPanel.Dock="Top" Height="26" Margin="0,0,0,4"
+               controls:TextBoxHelper.Watermark="Search by name..." controls:TextBoxHelper.ClearTextButton="True"
+               Text="{Binding UnitFilterString, UpdateSourceTrigger=PropertyChanged}" />
+      <pics:ModelView DockPanel.Dock="Bottom" Height="230" Margin="0,8,0,0" Creature="{Binding SelectedUnit.Look, FallbackValue=-1}" />
+      <ListBox Name="UnitList" BorderThickness="1" BorderBrush="#FFD5DCE4" ItemsSource="{Binding UnitView}" SelectedItem="{Binding SelectedUnit}">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal">
+              <pics:GameImage Width="30" Height="30" Margin="0,0,6,0" VerticalAlignment="Center" Portrait="{Binding Look, Mode=OneTime}" />
+              <TextBlock VerticalAlignment="Center" Text="{Binding}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <TextBlock Grid.Column="1" Text="← Pick a character on the left to edit what they start with." FontSize="14" Foreground="#FF6B7785"
+               HorizontalAlignment="Center" VerticalAlignment="Center">
+      <TextBlock.Style>
+        <Style TargetType="TextBlock">
+          <Setter Property="Visibility" Value="Collapsed" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding SelectedUnit}" Value="{x:Null}">
+              <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </TextBlock.Style>
+    </TextBlock>
+
+    <DockPanel Grid.Column="1" Margin="0,10,10,10">
+      <DockPanel.Style>
+        <Style TargetType="DockPanel">
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding SelectedUnit}" Value="{x:Null}">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </DockPanel.Style>
+
+      <!-- ===== Starting class, BR and stats ===== -->
+      <Border DockPanel.Dock="Top" Style="{StaticResource Card}">
+        <DockPanel>
+        <pics:GameImage DockPanel.Dock="Right" Width="118" Height="118" Margin="8,4,0,0" VerticalAlignment="Top" Portrait="{Binding SelectedUnit.Look, FallbackValue=-1}" />
+        <StackPanel>
+          <TextBlock Style="{StaticResource CardTitle}" Text="{Binding SelectedUnit.Name, StringFormat='{}{0} starts with...'}" />
+          <Grid Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="110" />
+              <ColumnDefinition Width="200" />
+              <ColumnDefinition Width="110" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="30" />
+              <RowDefinition Height="30" />
+              <RowDefinition Height="30" />
+              <RowDefinition Height="30" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Battle Rank" Style="{StaticResource FieldName}" />
+            <controls:NumericUpDown Grid.Row="0" Grid.Column="1" Style="{StaticResource Num}" Minimum="0" Maximum="99" Value="{Binding SelectedUnit.BaseRank}"
+                                    ToolTip="The character's own BR when they join (affects their stat growth). 0-99." />
+            <TextBlock Grid.Row="0" Grid.Column="2" Text="Class" Style="{StaticResource FieldName}" />
+            <ComboBox Grid.Row="0" Grid.Column="3" Width="170" HorizontalAlignment="Left" VerticalAlignment="Center"
+                      ItemsSource="{Binding ClassChoices}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding SelectedUnit.ClassId}"
+                      IsTextSearchEnabled="True" TextSearch.TextPath="Value"
+                      ToolTip="The class the character joins with. The game may change it later based on what they do in battle.">
+              <ComboBox.ItemsPanel>
+                <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+              </ComboBox.ItemsPanel>
+            </ComboBox>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="HP" Style="{StaticResource FieldName}" />
+            <controls:NumericUpDown Grid.Row="1" Grid.Column="1" Style="{StaticResource Num}" Minimum="0" Maximum="9999" Value="{Binding SelectedUnit.BaseHP}" ToolTip="0-9999" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="Speed" Style="{StaticResource FieldName}" />
+            <controls:NumericUpDown Grid.Row="1" Grid.Column="3" Style="{StaticResource Num}" Minimum="0" Maximum="150" Value="{Binding SelectedUnit.BaseSpd}" ToolTip="0-150" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="AP / per turn" Style="{StaticResource FieldName}" />
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+              <controls:NumericUpDown Style="{StaticResource Num}" Width="90" Minimum="0" Maximum="999" Value="{Binding SelectedUnit.BaseAP}" ToolTip="Starting AP, 0-999" />
+              <controls:NumericUpDown Style="{StaticResource Num}" Width="70" Margin="6,0,0,0" Minimum="0" Maximum="50" Value="{Binding SelectedUnit.BaseAPCharge}"
+                                      ToolTip="AP regained per turn (AP charge), 0-50" />
+            </StackPanel>
+            <TextBlock Grid.Row="2" Grid.Column="2" Text="Unique" Style="{StaticResource FieldName}" />
+            <controls:NumericUpDown Grid.Row="2" Grid.Column="3" Style="{StaticResource Num}" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.BaseUnq}" ToolTip="0-255" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Strength / Intellect" Style="{StaticResource FieldName}" />
+            <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal">
+              <controls:NumericUpDown Style="{StaticResource Num}" Width="80" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.BaseStr}" ToolTip="Strength, 0-255" />
+              <controls:NumericUpDown Style="{StaticResource Num}" Width="80" Margin="6,0,0,0" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.BaseInt}" ToolTip="Intellect, 0-255" />
+            </StackPanel>
+            <TextBlock Grid.Row="3" Grid.Column="2" Text="Tension" Style="{StaticResource FieldName}" />
+            <controls:NumericUpDown Grid.Row="3" Grid.Column="3" Style="{StaticResource Num}" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.BaseTension}" ToolTip="0-255" />
+          </Grid>
+          <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                     Text="These are the values a character has when they join your party. Characters who already joined keep what is in your save; change those on the Save game editor page." />
+        </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- ===== Arts learned later ===== -->
+      <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0"
+              IsEnabled="{Binding SelectedUnit.PartyTalkSelect, Converter={x:Static viewModels:NotNullConverter.Instance}}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource CardTitle}" Text="Arts they offer to learn later" />
+          <WrapPanel Margin="0,6,0,0">
+            <TextBlock Text="Asks to learn" Style="{StaticResource FieldName}" />
+            <ComboBox Width="140" ItemsSource="{Binding MysticArtsList}" SelectedItem="{Binding SelectedMysticArts}" VerticalAlignment="Center" />
+            <TextBlock Text="at BR" Style="{StaticResource FieldName}" Margin="8,0,8,0" />
+            <controls:NumericUpDown Style="{StaticResource Num}" Width="80" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.PartyTalkSelect.MysticBR}" Margin="0,0,30,0" />
+            <TextBlock Text="Asks to learn" Style="{StaticResource FieldName}" />
+            <ComboBox Width="140" ItemsSource="{Binding ItemArtsList}" SelectedItem="{Binding SelectedItemArts}" VerticalAlignment="Center" />
+            <TextBlock Text="at BR" Style="{StaticResource FieldName}" Margin="8,0,8,0" />
+            <controls:NumericUpDown Style="{StaticResource Num}" Width="80" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.PartyTalkSelect.ItemBR}" />
+          </WrapPanel>
+          <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                     Text="After a battle at this BR the character asks Rush whether to learn this school. The 'which focus' questions are on the Equipment focus page." />
+        </StackPanel>
+      </Border>
+
+      <!-- ===== Starting arts ===== -->
+      <Border Style="{StaticResource Card}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource CardTitle}" Text="Starting arts" />
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,2,0,4"
+                     Text="Arts the character already knows when they join, grouped by wield style / school / item type. Use + Add art, then pick the art from the list; x removes it." />
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Foreground="#FFC0392B" Visibility="{Binding ArtNamesMissing, Converter={StaticResource BoolToVis}}"
+                     Text="Art names could not be read for this game language, so arts are shown as numbers." />
+          <TabControl ItemsSource="{Binding ArtTabs}">
+            <TabControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Header}" />
+              </DataTemplate>
+            </TabControl.ItemTemplate>
+            <TabControl.ContentTemplate>
+              <DataTemplate>
+                <DockPanel Margin="0,6,0,0">
+                  <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                    <TextBlock Text="Uses art set" Style="{StaticResource FieldName}" />
+                    <ComboBox Width="520" ItemsSource="{Binding AllSets}" SelectedItem="{Binding SelectedSet}" DisplayMemberPath="Display"
+                              ToolTip="Each set is a list of starting arts. Several characters can share one set. Pick another set to give this character those arts instead.">
+                      <ComboBox.ItemsPanel>
+                        <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                      </ComboBox.ItemsPanel>
+                    </ComboBox>
+                  </StackPanel>
+                  <TextBlock DockPanel.Dock="Top" Margin="0,4,0,6" Text="{Binding Note}">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding NoteIsWarning}" Value="True">
+                            <Setter Property="Foreground" Value="#FFB0500A" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <!-- one category (e.g. One-Handed / Remedies / Herbs) -->
+                          <Border Width="236" Margin="0,0,8,8" Padding="8,6" BorderThickness="1" BorderBrush="#FFD5DCE4" Background="#FFF8FAFC">
+                            <StackPanel>
+                              <TextBlock Text="{Binding Header}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                              <ItemsControl ItemsSource="{Binding Filled}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate>
+                                    <DockPanel Margin="0,0,0,3">
+                                      <Button DockPanel.Dock="Right" Content="x" Width="24" Height="24" Margin="4,0,0,0" Padding="0"
+                                              ToolTip="Remove this art"
+                                              Command="{Binding DataContext.RemoveArt, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
+                                              CommandParameter="{Binding}" />
+                                      <ComboBox ItemsSource="{Binding Row.Choices}" SelectedItem="{Binding SelectedAction}" DisplayMemberPath="Display"
+                                                IsEnabled="{Binding IsEditable}" IsTextSearchEnabled="True" TextSearch.TextPath="Display">
+                                        <ComboBox.ItemsPanel>
+                                          <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                                        </ComboBox.ItemsPanel>
+                                      </ComboBox>
+                                    </DockPanel>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                              <Button Content="+ Add art" Style="{StaticResource Plain}" HorizontalAlignment="Left" Margin="0,2,0,0"
+                                      Command="{Binding DataContext.AddArt, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
+                                      CommandParameter="{Binding}" />
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </DockPanel>
+              </DataTemplate>
+            </TabControl.ContentTemplate>
+          </TabControl>
+        </DockPanel>
+      </Border>
+    </DockPanel>
+  </Grid>
+</UserControl>

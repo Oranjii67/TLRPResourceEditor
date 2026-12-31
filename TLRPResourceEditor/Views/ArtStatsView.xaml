@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="TLRPResourceEditor.Views.ArtStatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:TLRPResourceEditor.Views"
+             xmlns:viewModels="clr-namespace:TLRPResourceEditor.ViewModels"
+             xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
+             Height="705" Width="1010">
+  <UserControl.DataContext>
+    <viewModels:ArtStatsViewModel />
+  </UserControl.DataContext>
+  <Grid Background="#FFF2F5F8">
+    <TextBox HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0" Width="250" Height="24" controls:TextBoxHelper.Watermark="Search arts, e.g. fury blow" controls:TextBoxHelper.ClearTextButton="True"
+             Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" />
+    <ComboBox HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,38,0,0" Width="250" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" />
+    <ListBox HorizontalAlignment="Left" Margin="10,70,0,8" Width="250" BorderThickness="1" BorderBrush="#ccc" IsSynchronizedWithCurrentItem="False" VirtualizingPanel.IsVirtualizing="True"
+             ItemsSource="{Binding Arts}" SelectedItem="{Binding Selected}">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Orientation="Horizontal">
+            <local:GameImage Width="20" Height="20" Margin="0,0,6,0" VerticalAlignment="Center" Art="{Binding Icon, Mode=OneTime}" />
+            <TextBlock VerticalAlignment="Center" Text="{Binding Display}" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <ScrollViewer Margin="270,10,10,8" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="0,0,4,0">
+        <DockPanel Margin="0,0,0,6">
+          <Button DockPanel.Dock="Right" Content="Reset this art" Padding="12,4" Command="{Binding Reset}" />
+          <TextBlock VerticalAlignment="Center" FontWeight="Bold" Text="{Binding Selected.Display, FallbackValue='(select an art)', TargetNullValue='(select an art)'}" />
+        </DockPanel>
+        <Border BorderThickness="1" Background="#FFFFFFFF" Margin="0,0,0,8">
+          <StackPanel Margin="10,4,10,8">
+            <TextBlock Margin="0,2,0,4" FontWeight="Bold" Text="All versions of this art (click one to edit it, orange = changed)" />
+            <Rectangle Height="1" Margin="-10,0,-10,6" Stroke="#FF17A2B8" />
+            <local:ArtFamily Height="152" />
+          </StackPanel>
+        </Border>
+        <StackPanel IsEnabled="{Binding Selected, Converter={x:Static viewModels:NotNullConverter.Instance}}">
+        <Border BorderThickness="1" Background="#FFFFFFFF" Margin="0,0,0,8">
+          <StackPanel Margin="10,4,0,8">
+            <TextBlock Margin="0,2,0,4" FontWeight="Bold" Text="Stats" />
+            <Rectangle Height="1" Margin="-10,0,0,6" Stroke="#FF17A2B8" />
+            <UniformGrid Columns="3">
+              <DockPanel Margin="0,3,14,3" Height="24">
+                <TextBlock Width="104" VerticalAlignment="Center" Text="AP cost" />
+                <controls:NumericUpDown Minimum="0" Maximum="255" Interval="1" Value="{Binding Selected.Ap}" />
+              </DockPanel>
+              <DockPanel Margin="0,3,14,3" Height="24" ToolTip="How strong the art is: damage, or healing for healing arts.">
+                <TextBlock Width="104" VerticalAlignment="Center" Text="Power" />
+                <controls:NumericUpDown Minimum="0" Maximum="255" Interval="1" Value="{Binding Selected.Power}" />
+              </DockPanel>
+              <DockPanel Margin="0,3,14,3" Height="24">
+                <TextBlock Width="104" VerticalAlignment="Center" Text="Critical chance %" />
+                <controls:NumericUpDown Minimum="0" Maximum="100" Interval="1" Value="{Binding Selected.Critical}" />
+              </DockPanel>
+              <DockPanel Margin="0,3,14,3" Height="24" ToolTip="Chance of the status below. 100 for buffs and cures, 20-50 for most ailments.">
+                <TextBlock Width="104" VerticalAlignment="Center" Text="Effect chance %" />
+                <controls:NumericUpDown Minimum="0" Maximum="100" Interval="1" Value="{Binding Selected.EffectChance}" />
+              </DockPanel>
+              <DockPanel Margin="0,3,14,3" Height="24" ToolTip="Lower for Nimble and Swift versions, higher for Mighty and Peerless ones.">
+                <TextBlock Width="104" VerticalAlignment="Center" Text="Time cost" />
+                <controls:NumericUpDown Minimum="0" Maximum="255" Interval="1" Value="{Binding Selected.Time}" />
+              </DockPanel>
+              <DockPanel Margin="0,3,14,3" Height="24" ToolTip="2 = next to the target, 30 = far shots.">
+                <TextBlock Width="104" VerticalAlignment="Center" Text="Range" />
+                <controls:NumericUpDown Minimum="0" Maximum="255" Interval="1" Value="{Binding Selected.Range}" />
+              </DockPanel>
+              <DockPanel Margin="0,3,14,3" Height="24">
+                <TextBlock Width="104" VerticalAlignment="Center" Text="Knockback force" />
+                <controls:NumericUpDown Minimum="0" Maximum="65535" Interval="1" Value="{Binding Selected.Knockback}" />
+              </DockPanel>
+              <DockPanel Margin="0,3,14,3" Height="24" ToolTip="Used by arts like Dispirit and Bluff.">
+                <TextBlock Width="104" VerticalAlignment="Center" Text="Morale change" />
+                <controls:NumericUpDown Minimum="0" Maximum="65535" Interval="1" Value="{Binding Selected.Morale}" />
+              </DockPanel>
+              <DockPanel Margin="0,3,14,3" Height="24" ToolTip="logic_power: seems to be how strongly the battle AI prefers the art.">
+                <TextBlock Width="104" VerticalAlignment="Center" Text="AI weight" />
+                <controls:NumericUpDown Minimum="0" Maximum="255" Interval="1" Value="{Binding Selected.AiWeight}" />
+              </DockPanel>
+              <DockPanel Margin="0,3,14,3" Height="24" ToolTip="at_index: 0 for most arts. Healing, herbs and bombs use other values. Exact meaning not known.">
+                <TextBlock Width="104" VerticalAlignment="Center" Text="Power index" />
+                <controls:NumericUpDown Minimum="0" Maximum="255" Interval="1" Value="{Binding Selected.PowerIndex}" />
+              </DockPanel>
+              <DockPanel Margin="0,3,14,3" Height="24" ToolTip="rg_rate: only close attacks have it. Exact meaning not known.">
+                <TextBlock Width="104" VerticalAlignment="Center" Text="RG rate" />
+                <controls:NumericUpDown Minimum="0" Maximum="100" Interval="1" Value="{Binding Selected.RgRate}" />
+              </DockPanel>
+            </UniformGrid>
+          </StackPanel>
+        </Border>
+        <Border BorderThickness="1" Background="#FFFFFFFF" Margin="0,0,0,8">
+          <StackPanel Margin="10,4,0,8">
+            <TextBlock Margin="0,2,0,4" FontWeight="Bold" Text="Effects" />
+            <Rectangle Height="1" Margin="-10,0,0,6" Stroke="#FF17A2B8" />
+            <DockPanel Margin="0,3,14,3" Height="26">
+              <TextBlock Width="104" VerticalAlignment="Center" Text="Damage type" />
+              <ComboBox ItemsSource="{Binding DamageTypes}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Selected.DamageType}" />
+            </DockPanel>
+            <DockPanel Margin="0,3,14,3" Height="26">
+              <TextBlock Width="104" VerticalAlignment="Center" Text="Inflicts status" />
+              <ComboBox ItemsSource="{Binding Inflicted}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Selected.Inflicts}" />
+            </DockPanel>
+            <DockPanel Margin="0,3,14,3" Height="26">
+              <TextBlock Width="104" VerticalAlignment="Center" Text="Removes status" />
+              <ComboBox ItemsSource="{Binding Removed}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Selected.Removes}" />
+            </DockPanel>
+            <DockPanel Margin="0,3,14,3" Height="26" ToolTip="The same effects weapons and accessories use. Edit an effect itself on the Weapons and items page.">
+              <TextBlock Width="104" VerticalAlignment="Center" Text="Special effect" />
+              <ComboBox ItemsSource="{Binding Effects}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Selected.Effect}">
+                <ComboBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                  </ItemsPanelTemplate>
+                </ComboBox.ItemsPanel>
+              </ComboBox>
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,2">
+              <TextBlock Width="104" VerticalAlignment="Center" Text="Element" />
+              <CheckBox Content="Flame" Margin="0,0,14,0" IsChecked="{Binding Selected.IsFlame}" />
+              <CheckBox Content="Thunder" Margin="0,0,14,0" IsChecked="{Binding Selected.IsThunder}" />
+              <CheckBox Content="Frost" Margin="0,0,14,0" IsChecked="{Binding Selected.IsFrost}" />
+              <CheckBox Content="Acid" Margin="0,0,14,0" IsChecked="{Binding Selected.IsAcid}" />
+              <CheckBox Content="Venom" Margin="0,0,14,0" IsChecked="{Binding Selected.IsVenom}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border BorderThickness="1" Background="#FFFFFFFF" Margin="0,0,0,8">
+          <StackPanel Margin="10,4,0,8">
+            <TextBlock Margin="0,2,0,4" FontWeight="Bold" Text="Hits and items" />
+            <Rectangle Height="1" Margin="-10,0,0,6" Stroke="#FF17A2B8" />
+            <StackPanel Orientation="Horizontal" ToolTip="Share of the damage each hit deals. The game's values add up to 100 (some arts use one hit of 100).">
+              <TextBlock Width="104" VerticalAlignment="Center" Text="Damage per hit %" />
+              <controls:NumericUpDown Width="78" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding Selected.Hit1}" />
+              <controls:NumericUpDown Width="78" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding Selected.Hit2}" />
+              <controls:NumericUpDown Width="78" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding Selected.Hit3}" />
+              <controls:NumericUpDown Width="78" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding Selected.Hit4}" />
+              <controls:NumericUpDown Width="78" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding Selected.Hit5}" />
+            </StackPanel>
+            <DockPanel Margin="0,8,14,0" Height="26">
+              <TextBlock Width="104" VerticalAlignment="Center" Text="Uses item 1" />
+              <controls:NumericUpDown DockPanel.Dock="Right" Width="80" Margin="8,0,0,0" Minimum="0" Maximum="99" Interval="1" ToolTip="Amount" Value="{Binding Selected.Item1Amount}" />
+              <ComboBox ItemsSource="{Binding Items}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Selected.Item1}" />
+            </DockPanel>
+            <DockPanel Margin="0,8,14,0" Height="26">
+              <TextBlock Width="104" VerticalAlignment="Center" Text="Uses item 2" />
+              <controls:NumericUpDown DockPanel.Dock="Right" Width="80" Margin="8,0,0,0" Minimum="0" Maximum="99" Interval="1" ToolTip="Amount" Value="{Binding Selected.Item2Amount}" />
+              <ComboBox ItemsSource="{Binding Items}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Selected.Item2}" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+        </StackPanel>
+        <Border BorderThickness="1" Background="#FFFFFFFF" Margin="0,0,0,4">
+          <StackPanel Margin="10,4,0,8">
+            <TextBlock Margin="0,2,0,4" FontWeight="Bold" Text="Change many arts at once" />
+            <Rectangle Height="1" Margin="-10,0,0,6" Stroke="#FF17A2B8" />
+            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+              <TextBlock VerticalAlignment="Center" Text="Multiply" />
+              <ComboBox Width="130" Margin="8,0" ItemsSource="{Binding ScaleStats}" DisplayMemberPath="Name" SelectedItem="{Binding ScaleStat}" />
+              <TextBlock VerticalAlignment="Center" Text="by" />
+              <controls:NumericUpDown Width="80" Height="24" Margin="8,0" Minimum="0" Maximum="100" Interval="0.1" Value="{Binding Factor}" />
+              <TextBlock VerticalAlignment="Center" Text="for" />
+              <ComboBox Width="240" Margin="8,0" ItemsSource="{Binding Scopes}" SelectedIndex="{Binding ScopeIndex}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+              <Button Content="Multiply" Padding="14,4" Margin="0,0,8,0" Command="{Binding Scale}" />
+              <Button Content="Reset these arts" Padding="14,4" Margin="0,0,12,0" Command="{Binding ResetMany}" />
+              <TextBlock VerticalAlignment="Center" Foreground="Gray" Text="{Binding Result}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="11"
+                   Text="Every tier (I to V) and version (Nimble, Swift, Mighty, Peerless) of an art has its own stats. Enemies use the same combat, mystic and item arts, so changes help them too. Click 'Apply to game' (bottom left) when you are done." />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="TLRPResourceEditor.Views.SaveEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:pics="clr-namespace:TLRPResourceEditor.Views"
+             xmlns:viewModels="clr-namespace:TLRPResourceEditor.ViewModels"
+             Height="705" Width="1010">
+  <UserControl.DataContext>
+    <viewModels:SaveEditorViewModel />
+  </UserControl.DataContext>
+  <UserControl.Resources>
+    <Style x:Key="FieldLabel" TargetType="Label">
+      <Setter Property="Foreground" Value="#FF12839A" />
+      <Setter Property="HorizontalContentAlignment" Value="Right" />
+      <Setter Property="Width" Value="100" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style x:Key="Num" TargetType="controls:NumericUpDown">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Width" Value="110" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Interval" Value="1" />
+      <Setter Property="Minimum" Value="0" />
+    </Style>
+  </UserControl.Resources>
+  <Grid Background="#FFF2F5F8">
+    <Button Content="Open Save..." HorizontalAlignment="Left" Margin="10,22,0,0" VerticalAlignment="Top" Width="118"
+            controls:ControlsHelper.ContentCharacterCasing="Normal" Command="{Binding OpenSave}" />
+    <Button Content="Write Save" HorizontalAlignment="Left" Margin="140,22,0,0" VerticalAlignment="Top" Width="118"
+            controls:ControlsHelper.ContentCharacterCasing="Normal" Command="{Binding WriteSave}" IsEnabled="{Binding HasSave}" />
+    <TextBlock Margin="275,26,10,0" VerticalAlignment="Top" TextWrapping="Wrap" Text="{Binding Status}" />
+
+    <TextBox HorizontalAlignment="Left" Height="24" Margin="10,60,0,0" VerticalAlignment="Top" Width="330"
+             controls:TextBoxHelper.Watermark="Search character..." controls:TextBoxHelper.ClearTextButton="True"
+             Text="{Binding FilterString, UpdateSourceTrigger=PropertyChanged}" />
+    <ListBox HorizontalAlignment="Left" Height="608" Margin="10,89,0,0" VerticalAlignment="Top" Width="330" BorderThickness="1" BorderBrush="#ccc"
+             ItemsSource="{Binding UnitView}" SelectedItem="{Binding SelectedUnit}">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Orientation="Horizontal">
+            <pics:GameImage Width="28" Height="28" Margin="0,0,6,0" VerticalAlignment="Center" Portrait="{Binding Look, Mode=OneTime}" />
+            <TextBlock VerticalAlignment="Center" Text="{Binding DisplayName}" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <Border BorderThickness="1" HorizontalAlignment="Left" Height="608" Margin="355,89,0,0" VerticalAlignment="Top" Width="645" Background="#FFFFFFFF"
+            IsEnabled="{Binding SelectedUnit, Converter={x:Static viewModels:NotNullConverter.Instance}}">
+      <Grid>
+        <Label VerticalAlignment="Top" FontWeight="Bold" Content="{Binding SelectedUnit.DisplayName, FallbackValue='(select a character)', TargetNullValue='(select a character)'}" />
+        <Rectangle Height="1" Margin="0,25,0,0" Stroke="#FF17A2B8" VerticalAlignment="Top" />
+
+        <Label Content="Value" Margin="125,35,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontWeight="Bold" />
+        <Label Content="Level" Margin="255,35,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" FontWeight="Bold" />
+
+        <Label Content="HP" Style="{StaticResource FieldLabel}" Margin="10,62,0,0" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="125,63,0,0" Maximum="9999" Value="{Binding SelectedUnit.HP}" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="255,63,0,0" Maximum="99" Value="{Binding SelectedUnit.HPLevel}" />
+
+        <Label Content="AP" Style="{StaticResource FieldLabel}" Margin="10,94,0,0" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="125,95,0,0" Maximum="999" Value="{Binding SelectedUnit.AP}" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="255,95,0,0" Maximum="99" Value="{Binding SelectedUnit.APLevel}" />
+
+        <Label Content="Strength" Style="{StaticResource FieldLabel}" Margin="10,126,0,0" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="125,127,0,0" Maximum="255" Value="{Binding SelectedUnit.Str}" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="255,127,0,0" Maximum="99" Value="{Binding SelectedUnit.StrLevel}" />
+
+        <Label Content="Intellect" Style="{StaticResource FieldLabel}" Margin="10,158,0,0" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="125,159,0,0" Maximum="255" Value="{Binding SelectedUnit.Int}" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="255,159,0,0" Maximum="99" Value="{Binding SelectedUnit.IntLevel}" />
+
+        <Label Content="Speed" Style="{StaticResource FieldLabel}" Margin="10,190,0,0" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="125,191,0,0" Maximum="150" Value="{Binding SelectedUnit.Spd}" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="255,191,0,0" Maximum="99" Value="{Binding SelectedUnit.SpdLevel}" />
+
+        <Label Content="Unique" Style="{StaticResource FieldLabel}" Margin="10,222,0,0" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="125,223,0,0" Maximum="255" Value="{Binding SelectedUnit.Unique}" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="255,223,0,0" Maximum="99" Value="{Binding SelectedUnit.UniqueLevel}" />
+
+        <Label Content="AP Charge" Style="{StaticResource FieldLabel}" Margin="10,262,0,0" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="125,263,0,0" Maximum="50" Value="{Binding SelectedUnit.APCharge}" />
+        <Label Content="Tension" Style="{StaticResource FieldLabel}" Margin="10,294,0,0" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="125,295,0,0" Maximum="255" Value="{Binding SelectedUnit.Tension}" />
+
+        <Label Content="Set all levels" Style="{StaticResource FieldLabel}" Margin="400,62,0,0" FontWeight="Bold" />
+        <controls:NumericUpDown Style="{StaticResource Num}" Margin="505,63,0,0" Maximum="99" Value="{Binding SelectedUnit.AllLevels}" />
+        <TextBlock Margin="400,92,10,0" VerticalAlignment="Top" TextWrapping="Wrap" Foreground="Gray"
+                   Text="Each stat has its own level (it starts at the character's starting battle rank and grows with use). This sets all six at once." />
+
+        <!-- Weapons held by this character (their own saved copies) -->
+        <Label Content="Weapons (this character's own copies)" Margin="0,330,0,0" VerticalAlignment="Top" FontWeight="Bold" />
+        <Rectangle Height="1" Margin="0,355,0,0" Stroke="#FF17A2B8" VerticalAlignment="Top" />
+
+        <Grid Margin="10,362,0,0" Width="305" Height="180" HorizontalAlignment="Left" VerticalAlignment="Top"
+              IsEnabled="{Binding SelectedUnit.MainWeapon, Converter={x:Static viewModels:NotNullConverter.Instance}}">
+          <TextBlock VerticalAlignment="Top" TextTrimming="CharacterEllipsis">
+            <Run Text="Main-hand: " Foreground="#FF12839A" /><Run Text="{Binding SelectedUnit.MainWeapon.ItemName, Mode=OneWay, FallbackValue=none, TargetNullValue=none}" FontWeight="SemiBold" />
+            <Run Text="{Binding SelectedUnit.MainWeapon.Level, Mode=OneWay, StringFormat='  (level {0})', FallbackValue=''}" Foreground="Gray" />
+          </TextBlock>
+          <Label Content="ATK" Margin="0,24,0,0" Width="50" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="52,25,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.MainWeapon.Attack}" />
+          <Label Content="MYS" Margin="0,52,0,0" Width="50" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="52,53,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.MainWeapon.MysticAttack}" />
+          <Label Content="DEF" Margin="0,80,0,0" Width="50" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="52,81,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.MainWeapon.Defense}" />
+          <Label Content="M. DEF" Margin="0,108,0,0" Width="50" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="52,109,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.MainWeapon.MysticDefense}" />
+          <Label Content="Crit hit %" Margin="124,24,0,0" Width="106" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="232,25,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="100" Value="{Binding SelectedUnit.MainWeapon.CritOffenseOnRate}" />
+          <Label Content="Crit success %" Margin="124,52,0,0" Width="106" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="232,53,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="100" Value="{Binding SelectedUnit.MainWeapon.CritOffenseSuccessRate}" />
+          <Label Content="Crit def %" Margin="124,80,0,0" Width="106" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="232,81,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="100" Value="{Binding SelectedUnit.MainWeapon.CritDefenseOnRate}" />
+          <Label Content="Crit def succ. %" Margin="124,108,0,0" Width="106" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="232,109,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="100" Value="{Binding SelectedUnit.MainWeapon.CritDefenseSuccessRate}" />
+          <Button Content="Reset to item's table stats" Margin="52,142,0,0" Width="250" HorizontalAlignment="Left" VerticalAlignment="Top"
+                  controls:ControlsHelper.ContentCharacterCasing="Normal" Command="{Binding ResetMainWeapon}" />
+        </Grid>
+
+        <Grid Margin="325,362,0,0" Width="305" Height="180" HorizontalAlignment="Left" VerticalAlignment="Top"
+              IsEnabled="{Binding SelectedUnit.OffWeapon, Converter={x:Static viewModels:NotNullConverter.Instance}}">
+          <TextBlock VerticalAlignment="Top" TextTrimming="CharacterEllipsis">
+            <Run Text="Off-hand: " Foreground="#FF12839A" /><Run Text="{Binding SelectedUnit.OffWeapon.ItemName, Mode=OneWay, FallbackValue=none, TargetNullValue=none}" FontWeight="SemiBold" />
+            <Run Text="{Binding SelectedUnit.OffWeapon.Level, Mode=OneWay, StringFormat='  (level {0})', FallbackValue=''}" Foreground="Gray" />
+          </TextBlock>
+          <Label Content="ATK" Margin="0,24,0,0" Width="50" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="52,25,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.OffWeapon.Attack}" />
+          <Label Content="MYS" Margin="0,52,0,0" Width="50" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="52,53,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.OffWeapon.MysticAttack}" />
+          <Label Content="DEF" Margin="0,80,0,0" Width="50" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="52,81,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.OffWeapon.Defense}" />
+          <Label Content="M. DEF" Margin="0,108,0,0" Width="50" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="52,109,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.OffWeapon.MysticDefense}" />
+          <Label Content="Crit hit %" Margin="124,24,0,0" Width="106" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="232,25,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="100" Value="{Binding SelectedUnit.OffWeapon.CritOffenseOnRate}" />
+          <Label Content="Crit success %" Margin="124,52,0,0" Width="106" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="232,53,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="100" Value="{Binding SelectedUnit.OffWeapon.CritOffenseSuccessRate}" />
+          <Label Content="Crit def %" Margin="124,80,0,0" Width="106" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="232,81,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="100" Value="{Binding SelectedUnit.OffWeapon.CritDefenseOnRate}" />
+          <Label Content="Crit def succ. %" Margin="124,108,0,0" Width="106" HorizontalAlignment="Left" VerticalAlignment="Top" HorizontalContentAlignment="Right" Foreground="#FF12839A" />
+          <controls:NumericUpDown Margin="232,109,0,0" Width="70" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="0" Maximum="100" Value="{Binding SelectedUnit.OffWeapon.CritDefenseSuccessRate}" />
+          <Button Content="Reset to item's table stats" Margin="52,142,0,0" Width="250" HorizontalAlignment="Left" VerticalAlignment="Top"
+                  controls:ControlsHelper.ContentCharacterCasing="Normal" Command="{Binding ResetOffWeapon}" />
+        </Grid>
+
+        <TextBlock Margin="10,0,10,8" VerticalAlignment="Bottom" TextWrapping="Wrap" Foreground="Gray" FontSize="11">
+          Edits are kept in memory until you press Write Save (old file kept as savegameNN.backup-N, checksum fixed).
+          Close the game or go back to the title screen before writing. "Reset to item's table stats" copies the
+          item's stats from the Weapons and items page (including your mod edits) into this copy.
+        </TextBlock>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

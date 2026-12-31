@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="TLRPResourceEditor.Views.EquipmentFocusView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:pics="clr-namespace:TLRPResourceEditor.Views"
+             xmlns:viewModels="clr-namespace:TLRPResourceEditor.ViewModels"
+             Height="705" Width="1010">
+  <UserControl.DataContext>
+    <viewModels:EquipmentFocusViewModel />
+  </UserControl.DataContext>
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    <!-- A white card with a coloured left edge; every section uses it -->
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="#FFD5DCE4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="12,8,12,10" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style x:Key="CardTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#FF0E6B7D" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="#FF6B7785" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="FieldName" TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style x:Key="Num" TargetType="controls:NumericUpDown">
+      <Setter Property="Width" Value="90" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Interval" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Plain" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="controls:ControlsHelper.ContentCharacterCasing" Value="Normal" />
+      <Setter Property="Padding" Value="10,3" />
+    </Style>
+  </UserControl.Resources>
+
+  <Grid Background="#FFEEF1F4">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="250" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <!-- ===== Settings for every character (table 95) ===== -->
+    <Border Grid.ColumnSpan="2" Style="{StaticResource Card}" Margin="10,10,10,8" Padding="12,6,12,6">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Text="All characters" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,20,0" />
+        <TextBlock DockPanel.Dock="Left" Text="Battles between equipment requests" Style="{StaticResource FieldName}" />
+        <controls:NumericUpDown DockPanel.Dock="Left" Style="{StaticResource Num}" Minimum="0" Maximum="255" Value="{Binding Settings.NeedBattleCount}"
+                                ToolTip="How many battles a character waits before asking for equipment again. Game default: 10." />
+        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="8,0,0,0" Text="(game default 10)" />
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+          <StackPanel Orientation="Horizontal" Margin="0,0,12,0" Visibility="{Binding IsChecked, ElementName=ShowAdvanced, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="Forced change" Style="{StaticResource FieldName}" ToolTip="km_forced_change_eq (default 10)" />
+            <controls:NumericUpDown Style="{StaticResource Num}" Width="70" Minimum="0" Maximum="255" Value="{Binding Settings.ForcedChangeEq}" Margin="0,0,12,0" />
+            <TextBlock Text="Combat shift" Style="{StaticResource FieldName}" ToolTip="km_phy_shift (default 60)" />
+            <controls:NumericUpDown Style="{StaticResource Num}" Width="70" Minimum="0" Maximum="255" Value="{Binding Settings.PhyShift}" Margin="0,0,12,0" />
+            <TextBlock Text="Mystic shift" Style="{StaticResource FieldName}" ToolTip="km_mgc_shift (default 60)" />
+            <controls:NumericUpDown Style="{StaticResource Num}" Width="70" Minimum="0" Maximum="255" Value="{Binding Settings.MgcShift}" />
+          </StackPanel>
+          <CheckBox x:Name="ShowAdvanced" Content="Show advanced" VerticalAlignment="Center"
+                    ToolTip="Values whose effect is not confirmed yet. Leave them alone unless you are testing." />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- ===== Character list ===== -->
+    <DockPanel Grid.Row="1" Grid.Column="0" Margin="10,0,8,10">
+      <TextBlock DockPanel.Dock="Top" Text="1. Pick a character" Style="{StaticResource CardTitle}" Margin="2,0,0,4" />
+      <TextBox DockPanel.Dock="Top" Height="26" Margin="0,0,0,4"
+               controls:TextBoxHelper.Watermark="Search by name..." controls:TextBoxHelper.ClearTextButton="True"
+               Text="{Binding FilterString, UpdateSourceTrigger=PropertyChanged}" />
+      <ListBox BorderThickness="1" BorderBrush="#FFD5DCE4" ItemsSource="{Binding UnitView}" SelectedItem="{Binding SelectedUnit}">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal">
+              <pics:GameImage Width="30" Height="30" Margin="0,0,6,0" VerticalAlignment="Center" Portrait="{Binding Look, Mode=OneTime}" />
+              <TextBlock VerticalAlignment="Center" Text="{Binding}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <!-- ===== Details for the selected character ===== -->
+    <Grid Grid.Row="1" Grid.Column="1" Margin="0,0,10,10">
+      <TextBlock Text="← Pick a character on the left to edit their equipment focus." FontSize="14" Foreground="#FF6B7785"
+                 HorizontalAlignment="Center" VerticalAlignment="Center">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedUnit}" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Visible" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </TextBlock.Style>
+      </TextBlock>
+
+      <DockPanel>
+        <DockPanel.Style>
+          <Style TargetType="DockPanel">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedUnit}" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </DockPanel.Style>
+
+        <!-- 2. Focus questions (table 270) -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" IsEnabled="{Binding HasFocusQuestion}">
+          <StackPanel>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Style="{StaticResource Plain}" Content="Reset to game default" Command="{Binding ResetFocusQuestions}"
+                      ToolTip="Put both question BRs back to the game's original values." />
+              <TextBlock Text="2. When does the character ask which focus to take?" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,4">
+              <TextBlock Text="First question at BR" Style="{StaticResource FieldName}" />
+              <controls:NumericUpDown Value="{Binding SelectedTalk.FocusBR1}" Minimum="1" Maximum="255" Margin="0,0,24,0"
+                                      ToolTip="Battle Rank 1-255 at which the character first asks Rush: Balanced, Combat or Mystic?">
+                <controls:NumericUpDown.Style>
+                  <Style TargetType="controls:NumericUpDown" BasedOn="{StaticResource Num}" />
+                </controls:NumericUpDown.Style>
+              </controls:NumericUpDown>
+              <TextBlock Text="Second question at BR" Style="{StaticResource FieldName}" />
+              <controls:NumericUpDown Value="{Binding SelectedTalk.FocusBR2}" Minimum="1" Maximum="255" Margin="0,0,24,0"
+                                      ToolTip="Battle Rank 1-255 at which the character asks again (you can change their focus). Should be higher than the first.">
+                <controls:NumericUpDown.Style>
+                  <Style TargetType="controls:NumericUpDown" BasedOn="{StaticResource Num}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding FocusOrderInvalid}" Value="True">
+                        <Setter Property="BorderBrush" Value="#FFC0392B" />
+                        <Setter Property="BorderThickness" Value="2" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </controls:NumericUpDown.Style>
+              </controls:NumericUpDown>
+              <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="{Binding FocusDefaults}" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Hint}" Foreground="#FF33414E" Text="{Binding FocusSummary}" />
+            <TextBlock Foreground="#FFC0392B" FontWeight="SemiBold" Margin="0,3,0,0" Text="{Binding FocusWarning}">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding FocusWarning}" Value="">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </StackPanel>
+        </Border>
+
+        <!-- 3. Request settings (table 260) -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="3. Equipment requests" Style="{StaticResource CardTitle}" />
+            <WrapPanel Margin="0,6,0,0">
+              <TextBlock Text="Stop asking at BR" Style="{StaticResource FieldName}" />
+              <controls:NumericUpDown Style="{StaticResource Num}" Minimum="0" Maximum="255" Value="{Binding SelectedUnit.AIMEnd}" Margin="0,0,20,0"
+                                      ToolTip="After this Battle Rank the character never asks for new equipment." />
+              <TextBlock Text="Focuses offered:" Style="{StaticResource FieldName}" />
+              <CheckBox Content="Balanced" IsChecked="{Binding SelectedUnit.AIMOpenBalance}" Margin="0,0,12,0" VerticalAlignment="Center" />
+              <CheckBox Content="Combat" IsChecked="{Binding SelectedUnit.AIMOpenPhysical}" Margin="0,0,12,0" VerticalAlignment="Center" />
+              <CheckBox Content="Mystic" IsChecked="{Binding SelectedUnit.AIMOpenMystic}" Margin="0,0,20,0" VerticalAlignment="Center" />
+              <TextBlock Text="Path row" Style="{StaticResource FieldName}" Foreground="#FF6B7785"
+                         ToolTip="Advanced: which set of three paths this character uses (km_aim_weapon). Usually leave as is." />
+              <controls:NumericUpDown Style="{StaticResource Num}" Width="80" Minimum="-1" Maximum="900" Value="{Binding SelectedUnit.AIMTypeEquipment}"
+                                      ToolTip="Advanced: first row of this character's paths in the focus path table. -1 = never requests equipment." />
+            </WrapPanel>
+            <TextBlock Foreground="#FF8A4B08" Margin="0,4,0,0" Text="{Binding PathInfo}">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding PathInfo}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </StackPanel>
+        </Border>
+
+        <!-- 4. Path steps (table 266) -->
+        <Border Style="{StaticResource Card}" Margin="0">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+              <TextBlock Text="4. What they ask for, on the focus:" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,10,0" />
+              <!-- one button per focus path -->
+              <ListBox ItemsSource="{Binding PathRows}" SelectedItem="{Binding SelectedRow}" BorderThickness="0" Background="Transparent">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                    <Setter Property="Padding" Value="14,4" />
+                    <Setter Property="Margin" Value="0,0,4,0" />
+                    <Setter Property="BorderBrush" Value="#FFB8C7D6" />
+                    <Setter Property="BorderThickness" Value="1" />
+                  </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding TypeName}" FontWeight="SemiBold" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,6,0,0"
+                       Text="When your BR reaches 'Ask at BR', a character on this focus asks Rush for that equipment. Steps set to -1 are unused. Change the BR in the box; change items with the picker on the right. When done, click 'Apply to game' (bottom left)." />
+
+            <!-- Equipment picker -->
+            <DockPanel DockPanel.Dock="Right" Width="230" Margin="10,0,0,0">
+              <TextBlock DockPanel.Dock="Top" Text="Equipment picker" FontWeight="SemiBold" Margin="0,0,0,4" />
+              <TextBox DockPanel.Dock="Top" Height="26" Margin="0,0,0,4"
+                       controls:TextBoxHelper.Watermark="Search item name or id..." controls:TextBoxHelper.ClearTextButton="True"
+                       Text="{Binding EquipmentFilterString, UpdateSourceTrigger=PropertyChanged}" />
+              <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,4,0,0"
+                         Text="1) click a step  2) click an item  3) Set as main-hand or off-hand." />
+              <pics:ModelView DockPanel.Dock="Bottom" Height="84" Margin="0,6,0,0" Weapon="{Binding SelectedEquipment.Id, FallbackValue=-1, Mode=OneWay}" />
+              <UniformGrid DockPanel.Dock="Bottom" Columns="2" Rows="2" Margin="0,6,0,0">
+                <Button Content="Set main-hand" Style="{StaticResource Plain}" Margin="0,0,3,3" Command="{Binding SetMainHand}" IsEnabled="{Binding CanSetEquipment}" />
+                <Button Content="Set off-hand" Style="{StaticResource Plain}" Margin="3,0,0,3" Command="{Binding SetOffHand}" IsEnabled="{Binding CanSetEquipment}" />
+                <Button Content="Clear main-hand" Style="{StaticResource Plain}" Margin="0,3,3,0" Command="{Binding ClearMainHand}" IsEnabled="{Binding CanClear}" />
+                <Button Content="Clear off-hand" Style="{StaticResource Plain}" Margin="3,3,0,0" Command="{Binding ClearOffHand}" IsEnabled="{Binding CanClear}" />
+              </UniformGrid>
+              <ListBox BorderThickness="1" BorderBrush="#FFD5DCE4" ItemsSource="{Binding EquipmentView}" SelectedItem="{Binding SelectedEquipment}"
+                       VirtualizingPanel.IsVirtualizing="True">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                      <pics:GameImage Width="20" Height="20" Margin="0,0,6,0" VerticalAlignment="Center" Equipment="{Binding Id, Mode=OneTime}" />
+                      <TextBlock VerticalAlignment="Center" Text="{Binding}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+
+            <DataGrid ItemsSource="{Binding SelectedRow.Steps}" SelectedItem="{Binding SelectedStep}" AutoGenerateColumns="False"
+                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" CanUserReorderColumns="False"
+                      HeadersVisibility="Column" SelectionMode="Single" GridLinesVisibility="Horizontal"
+                      BorderThickness="1" BorderBrush="#FFD5DCE4" RowHeight="26">
+              <DataGrid.CellStyle>
+                <!-- selected step: light blue with dark text, readable whether or not the table has focus -->
+                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                  <Style.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter Property="Background" Value="#FFD3EEF2" />
+                      <Setter Property="BorderBrush" Value="#FFD3EEF2" />
+                      <Setter Property="Foreground" Value="#FF1B2733" />
+                    </Trigger>
+                  </Style.Triggers>
+                </Style>
+              </DataGrid.CellStyle>
+              <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsUnused}" Value="True">
+                      <Setter Property="Foreground" Value="#FFA0A8B0" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </DataGrid.RowStyle>
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Step" Binding="{Binding Number}" IsReadOnly="True" Width="50" />
+                <DataGridTemplateColumn Header="Ask at BR" Width="100">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                      <controls:NumericUpDown Value="{Binding BattleRank, UpdateSourceTrigger=PropertyChanged}" Minimum="-1" Maximum="255" Interval="1"
+                                              Height="22" BorderThickness="0" ToolTip="Battle Rank 1-255, or -1 for an unused step." />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Main-hand requested" Binding="{Binding MainName}" IsReadOnly="True" Width="*" />
+                <DataGridTextColumn Header="Off-hand requested" Binding="{Binding SubName}" IsReadOnly="True" Width="*" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </DockPanel>
+        </Border>
+      </DockPanel>
+    </Grid>
+  </Grid>
+</UserControl>

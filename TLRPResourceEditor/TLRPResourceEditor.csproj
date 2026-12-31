@@ -1,0 +1,371 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{55F55B09-8E81-4394-B5D7-CF74F1617921}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>TLRPResourceEditor</RootNamespace>
+    <AssemblyName>TLRPResourceEditor</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <WarningLevel>4</WarningLevel>
+    <PublishUrl>publish\</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Disk</InstallFrom>
+    <UpdateEnabled>false</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>Resources\Davidico.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup>
+    <StartupObject>TLRPResourceEditor.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Commander, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Commander.Fody.0.8.1.2\lib\Commander.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="MahApps.Metro, Version=1.2.4.0, Culture=neutral, PublicKeyToken=f4fb5a3c4d1e5b4f, processorArchitecture=MSIL">
+      <HintPath>..\packages\MahApps.Metro.1.2.4.0\lib\net45\MahApps.Metro.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Ookii.Dialogs.Wpf, Version=4.0.0.0, Culture=neutral, PublicKeyToken=66aa232afad40158, processorArchitecture=MSIL">
+      <HintPath>..\packages\Ookii.Dialogs.Wpf.4.0.0\lib\net45\Ookii.Dialogs.Wpf.dll</HintPath>
+    </Reference>
+    <Reference Include="PropertyChanged, Version=1.51.2.0, Culture=neutral, PublicKeyToken=ee3ee20bcf148ddd, processorArchitecture=MSIL">
+      <HintPath>..\packages\PropertyChanged.Fody.1.51.2\lib\dotnet\PropertyChanged.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Design" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Windows.Interactivity, Version=4.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\MahApps.Metro.1.2.4.0\lib\net45\System.Windows.Interactivity.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Xml" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xaml">
+      <RequiredTargetFramework>4.0</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Compile Include="Data\BatchList.cs" />
+    <Compile Include="Data\BatchObservableCollection.cs" />
+    <Compile Include="Data\Changeset.cs" />
+    <Compile Include="Data\Changesets.cs" />
+    <Compile Include="Data\ChangesetType.cs" />
+    <Compile Include="Data\IProcessedByFody.cs" />
+    <Compile Include="Data\Names.cs" />
+    <Compile Include="Data\TableType.cs" />
+    <Compile Include="MassImportParser.cs" />
+    <Compile Include="MassBrCsv.cs" />
+    <Compile Include="Models\Equipment.cs" />
+    <Compile Include="Models\Map.cs" />
+    <Compile Include="Models\Monster.cs" />
+    <Compile Include="Models\MonsterFormation.cs" />
+    <Compile Include="Models\Unit.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Vestris.ResourceLib\FixedFileInfo.cs" />
+    <Compile Include="Vestris.ResourceLib\GenericResource.cs" />
+    <Compile Include="Vestris.ResourceLib\Kernel32.cs" />
+    <Compile Include="Vestris.ResourceLib\LoadException.cs" />
+    <Compile Include="Vestris.ResourceLib\Resource.cs" />
+    <Compile Include="Vestris.ResourceLib\ResourceId.cs" />
+    <Compile Include="Vestris.ResourceLib\ResourceInfo.cs" />
+    <Compile Include="Vestris.ResourceLib\ResourceTableHeader.cs" />
+    <Compile Include="Vestris.ResourceLib\ResourceUtil.cs" />
+    <Compile Include="Vestris.ResourceLib\StringFileInfo.cs" />
+    <Compile Include="Vestris.ResourceLib\StringResource.cs" />
+    <Compile Include="Vestris.ResourceLib\StringTable.cs" />
+    <Compile Include="Vestris.ResourceLib\StringTableEntry.cs" />
+    <Compile Include="Vestris.ResourceLib\VarFileInfo.cs" />
+    <Compile Include="Vestris.ResourceLib\VarTable.cs" />
+    <Compile Include="Vestris.ResourceLib\VersionResource.cs" />
+    <Compile Include="Vestris.ResourceLib\Winver.cs" />
+    <Compile Include="ViewModels\EnemyViewModel.cs" />
+    <Compile Include="ViewModels\DropEditorViewModel.cs" />
+    <Compile Include="Models\MonsterDrops.cs" />
+    <Compile Include="ViewModels\EquipmentViewModel.cs" />
+    <Compile Include="ViewModels\EffectEditorViewModel.cs" />
+    <Compile Include="Models\EquipmentEffect.cs" />
+    <Compile Include="Data\GameWords.cs" />
+    <Compile Include="ViewModels\MainWindowViewModel.cs" />
+    <Compile Include="ViewModels\MapViewModel.cs" />
+    <Compile Include="ViewModels\StartViewModel.cs" />
+    <Compile Include="ViewModels\UnitViewModel.cs" />
+    <Compile Include="ViewModels\GuestUnionViewModel.cs" />
+    <Compile Include="ViewModels\SaveEditorViewModel.cs" />
+    <Compile Include="ViewModels\EquipmentFocusViewModel.cs" />
+    <Compile Include="ViewModels\StatusEffectsViewModel.cs" />
+    <Compile Include="ViewModels\ArtStatsViewModel.cs" />
+    <Compile Include="Models\BattleArt.cs" />
+    <Compile Include="Data\LevelPackage.cs" />
+    <Compile Include="Data\EnemySet.cs" />
+    <Compile Include="Models\AddedMonsters.cs" />
+    <Compile Include="ViewModels\WorldMapViewModel.cs" />
+    <Compile Include="ViewModels\Converters.cs" />
+    <Compile Include="Data\MiniMaps.cs" />
+    <Compile Include="Views\WorldMapDrawing.cs" />
+    <Compile Include="Views\Charts.cs" />
+    <Compile Include="Views\Pictures.cs" />
+    <Compile Include="Models\EnemyKinds.cs" />
+    <Compile Include="ViewModels\EnemyBrowserViewModel.cs" />
+    <Compile Include="ViewModels\EnemyBulkViewModel.cs" />
+    <Compile Include="Data\GamePackage.cs" />
+    <Compile Include="Data\GameTexture.cs" />
+    <Compile Include="Data\GameModel.cs" />
+    <Compile Include="Data\GamePictures.cs" />
+    <Compile Include="Views\HomeView.xaml.cs">
+      <DependentUpon>HomeView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\WorldMapView.xaml.cs">
+      <DependentUpon>WorldMapView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Models\BattleFormation.cs" />
+    <Compile Include="ViewModels\FormationsViewModel.cs" />
+    <Compile Include="Views\FormationsView.xaml.cs">
+      <DependentUpon>FormationsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\ArtStatsView.xaml.cs">
+      <DependentUpon>ArtStatsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ViewModels\FieldEffectsViewModel.cs" />
+    <Compile Include="Models\FieldEffects.cs" />
+    <Compile Include="Data\ScriptPackage.cs" />
+    <Compile Include="Views\FieldEffectsView.xaml.cs">
+      <DependentUpon>FieldEffectsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Models\StatusEffect.cs" />
+    <Compile Include="Views\StatusEffectsView.xaml.cs">
+      <DependentUpon>StatusEffectsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Models\EquipmentFocus.cs" />
+    <Compile Include="Models\StartingArts.cs" />
+    <Compile Include="Views\EquipmentFocusView.xaml.cs">
+      <DependentUpon>EquipmentFocusView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Data\SaveGame.cs" />
+    <Compile Include="Data\ModFiles.cs" />
+    <Compile Include="Views\SaveEditorView.xaml.cs">
+      <DependentUpon>SaveEditorView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ViewModels\NotNullConverter.cs" />
+    <Compile Include="ViewModels\RelayCommand.cs" />
+    <Compile Include="Models\GuestUnion.cs" />
+    <Compile Include="Views\GuestUnionView.xaml.cs">
+      <DependentUpon>GuestUnionView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\EnemyView.xaml.cs">
+      <DependentUpon>EnemyView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\EquipmentView.xaml.cs">
+      <DependentUpon>EquipmentView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\MapView.xaml.cs">
+      <DependentUpon>MapView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\StartView.xaml.cs">
+      <DependentUpon>StartView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\UnitView.xaml.cs">
+      <DependentUpon>UnitView.xaml</DependentUpon>
+    </Compile>
+    <Page Include="MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Data\Files.cs" />
+    <Compile Include="Data\UPKFile.cs" />
+    <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Page Include="Views\EnemyView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\EquipmentView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\MapView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\StartView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\FieldEffectsView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\FormationsView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\HomeView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\WorldMapView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\ArtStatsView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\StatusEffectsView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\EquipmentFocusView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\SaveEditorView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\GuestUnionView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\UnitView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Properties\AssemblyInfo.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="winmm.bin" />
+    <None Include="packages.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <AppDesigner Include="Properties\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <BootstrapperPackage Include=".NETFramework,Version=v4.5">
+      <Visible>False</Visible>
+      <ProductName>Microsoft .NET Framework 4.5 %28x86 and x64%29</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="readme.txt" />
+    <EmbeddedResource Include="DllsAsResource\System.Windows.Interactivity.dll" />
+    <EmbeddedResource Include="DllsAsResource\MahApps.Metro.dll" />
+    <EmbeddedResource Include="Data\Savegame.txt" />
+    <EmbeddedResource Include="Data\Memory.txt" />
+    <EmbeddedResource Include="DllsAsResource\LICENSE.txt" />
+    <Content Include="FodyWeavers.xml">
+      <SubType>Designer</SubType>
+    </Content>
+    <Resource Include="Resources\David.jpg">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Davidico.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\packages\Fody.1.30.0-beta01\build\dotnet\Fody.targets" Condition="Exists('..\packages\Fody.1.30.0-beta01\build\dotnet\Fody.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>Dieses Projekt verweist auf mindestens ein NuGet-Paket, das auf diesem Computer fehlt. Verwenden Sie die Wiederherstellung von NuGet-Paketen, um die fehlenden Dateien herunterzuladen. Weitere Informationen finden Sie unter "http://go.microsoft.com/fwlink/?LinkID=322105". Die fehlende Datei ist "{0}".</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Fody.1.30.0-beta01\build\dotnet\Fody.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Fody.1.30.0-beta01\build\dotnet\Fody.targets'))" />
+  </Target>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

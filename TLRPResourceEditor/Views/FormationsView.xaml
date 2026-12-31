@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="TLRPResourceEditor.Views.FormationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:viewModels="clr-namespace:TLRPResourceEditor.ViewModels"
+             xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
+             Height="705" Width="1010">
+  <UserControl.DataContext>
+    <viewModels:FormationsViewModel />
+  </UserControl.DataContext>
+  <Grid Background="#FFF2F5F8">
+    <TextBox HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0" Width="250" Height="24" controls:TextBoxHelper.Watermark="Search formations, e.g. wedge" controls:TextBoxHelper.ClearTextButton="True"
+             Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" />
+    <ComboBox HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,38,0,0" Width="250" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" />
+    <ListBox HorizontalAlignment="Left" Margin="10,70,0,8" Width="250" BorderThickness="1" BorderBrush="#ccc" IsSynchronizedWithCurrentItem="False" VirtualizingPanel.IsVirtualizing="True"
+             ItemsSource="{Binding Formations}" SelectedItem="{Binding Selected}" DisplayMemberPath="Display" />
+    <ScrollViewer Margin="270,10,10,8" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="0,0,4,0">
+        <DockPanel Margin="0,0,0,6">
+          <Button DockPanel.Dock="Right" Content="Reset this formation" Padding="12,4" Command="{Binding Reset}" />
+          <TextBlock VerticalAlignment="Center" FontWeight="Bold" Text="{Binding Selected.Display, FallbackValue='(select a formation)', TargetNullValue='(select a formation)'}" />
+        </DockPanel>
+        <StackPanel IsEnabled="{Binding Selected, Converter={x:Static viewModels:NotNullConverter.Instance}}">
+          <Border BorderThickness="1" Background="#FFFFFFFF" Margin="0,0,0,8">
+            <StackPanel Margin="10,4,10,8">
+              <TextBlock Margin="0,2,0,4" FontWeight="Bold" Text="Stats per position (100 = normal, green = bonus, red = penalty)" />
+              <Rectangle Height="1" Margin="-10,0,-10,6" Stroke="#FF17A2B8" />
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Width="72" Text="Position" Foreground="Gray" />
+                <TextBlock Width="88" Text="Attack" Foreground="Gray" />
+                <TextBlock Width="88" Text="Defense" Foreground="Gray" />
+                <TextBlock Width="88" Text="Mystic att." Foreground="Gray" />
+                <TextBlock Width="88" Text="Mystic def." Foreground="Gray" />
+                <TextBlock Width="88" Text="Strength" Foreground="Gray" />
+                <TextBlock Width="88" Text="Intellect" Foreground="Gray" />
+                <TextBlock Width="88" Text="Speed" Foreground="Gray" />
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Selected.Members}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                      <TextBlock Width="72" VerticalAlignment="Center" Text="{Binding Title}" />
+                      <controls:NumericUpDown Width="80" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding Attack}" Background="{Binding Attack, Converter={x:Static viewModels:PercentBrushConverter.Instance}}" />
+                      <controls:NumericUpDown Width="80" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding Defense}" Background="{Binding Defense, Converter={x:Static viewModels:PercentBrushConverter.Instance}}" />
+                      <controls:NumericUpDown Width="80" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding MysticAttack}" Background="{Binding MysticAttack, Converter={x:Static viewModels:PercentBrushConverter.Instance}}" />
+                      <controls:NumericUpDown Width="80" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding MysticDefense}" Background="{Binding MysticDefense, Converter={x:Static viewModels:PercentBrushConverter.Instance}}" />
+                      <controls:NumericUpDown Width="80" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding Strength}" Background="{Binding Strength, Converter={x:Static viewModels:PercentBrushConverter.Instance}}" />
+                      <controls:NumericUpDown Width="80" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding Intellect}" Background="{Binding Intellect, Converter={x:Static viewModels:PercentBrushConverter.Instance}}" />
+                      <controls:NumericUpDown Width="80" Height="24" Margin="0,0,8,0" Minimum="0" Maximum="255" Interval="5" Value="{Binding Speed}" Background="{Binding Speed, Converter={x:Static viewModels:PercentBrushConverter.Instance}}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <Border BorderThickness="1" Background="#FFFFFFFF" Margin="0,0,0,8">
+            <StackPanel Margin="10,4,10,8">
+              <TextBlock Margin="0,2,0,4" FontWeight="Bold" Text="Effect and targeting" />
+              <Rectangle Height="1" Margin="-10,0,-10,6" Stroke="#FF17A2B8" />
+              <DockPanel Height="26" Margin="0,3" ToolTip="The same effects weapons and accessories use. Edit an effect itself on the Weapons and items page.">
+                <TextBlock Width="150" VerticalAlignment="Center" Text="Special effect" />
+                <ComboBox ItemsSource="{Binding Effects}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Selected.Effect}">
+                  <ComboBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                  </ComboBox.ItemsPanel>
+                </ComboBox>
+              </DockPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,3">
+                <TextBlock Width="150" VerticalAlignment="Center" Text="Enemies aim at front %" />
+                <controls:NumericUpDown Width="90" Height="24" Minimum="0" Maximum="100" Interval="5" Value="{Binding Selected.FrontRatio}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <Border IsEnabled="{Binding Selected.IsPlayer}" BorderThickness="1" Background="#FFFFFFFF" Margin="0,0,0,8">
+            <StackPanel Margin="10,4,10,8">
+              <TextBlock Margin="0,2,0,4" FontWeight="Bold" Text="Union needs this many members with each trait" />
+              <Rectangle Height="1" Margin="-10,0,-10,6" Stroke="#FF17A2B8" />
+              <ItemsControl ItemsSource="{Binding Selected.Traits}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Columns="4" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                      <TextBlock Width="82" VerticalAlignment="Center" Text="{Binding Name}" />
+                      <controls:NumericUpDown Width="76" Height="24" Minimum="0" Maximum="5" Interval="1" Value="{Binding Count}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <CheckBox Margin="0,8,0,0" Content="No need to find or buy it (unlocked together with Melee Stance)" IsEnabled="{Binding Selected.CanChangeUnlock}" IsChecked="{Binding Selected.NoNeedToFind}" />
+            </StackPanel>
+          </Border>
+          <Border BorderThickness="1" Background="#FFFFFFFF" Margin="0,0,0,8">
+            <StackPanel Margin="10,4,10,8">
+              <TextBlock Margin="0,2,0,4" FontWeight="Bold" Text="Positions" />
+              <Rectangle Height="1" Margin="-10,0,-10,6" Stroke="#FF17A2B8" />
+              <StackPanel Orientation="Horizontal">
+                <StackPanel>
+                  <TextBlock HorizontalAlignment="Center" Foreground="Gray" FontSize="11" Text="front" />
+                  <ItemsControl Width="180" Height="180" ItemsSource="{Binding Squares}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Rows="5" Columns="5" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Margin="1" BorderThickness="1" BorderBrush="#CCCCCC" Cursor="Hand">
+                          <Border.InputBindings>
+                            <MouseBinding MouseAction="LeftClick" Command="{Binding Click}" />
+                          </Border.InputBindings>
+                          <Border.Style>
+                            <Style TargetType="Border">
+                              <Setter Property="Background" Value="#FFF7F7F7" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsPicked}" Value="True">
+                                  <Setter Property="Background" Value="#FF9CC4FF" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Border.Style>
+                          <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Text="{Binding Text}" />
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock HorizontalAlignment="Center" Foreground="Gray" FontSize="11" Text="back" />
+                </StackPanel>
+                <StackPanel Margin="20,14,0,0" Width="400">
+                  <TextBlock TextWrapping="Wrap" Text="Click a member, then click the square to move them to. If someone is already there, they swap places." />
+                  <TextBlock Margin="0,14,0,4" Text="Members in the front rank" />
+                  <ItemsControl ItemsSource="{Binding Ranks}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <CheckBox Margin="0,0,16,0" Content="{Binding Text}" IsChecked="{Binding IsFront}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Margin="0,14,0,10" TextWrapping="Wrap" Foreground="Gray" FontSize="11" Text="{Binding SharedNote}" />
+                  <Button HorizontalAlignment="Left" Content="Reset positions" Padding="12,4" Command="{Binding ResetShape}" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+          <Border BorderThickness="1" Background="#FFFFFFFF" Margin="0,0,0,4">
+            <StackPanel Margin="10,4,10,8">
+              <TextBlock Margin="0,2,0,4" FontWeight="Bold" Text="Change several at once" />
+              <Rectangle Height="1" Margin="-10,0,-10,6" Stroke="#FF17A2B8" />
+              <StackPanel Orientation="Horizontal">
+                <TextBlock VerticalAlignment="Center" Text="Apply to" />
+                <ComboBox Width="290" Margin="8,0" ItemsSource="{Binding Scopes}" SelectedIndex="{Binding ScopeIndex}" />
+                <TextBlock VerticalAlignment="Center" Foreground="Gray" Text="{Binding Result}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button Content="Remove penalties" Padding="10,4" Margin="0,0,8,0" ToolTip="Raises every percentage under 100 to 100." Command="{Binding RemovePenalties}" />
+                <Button Content="Remove trait requirements" Padding="10,4" Margin="0,0,8,0" Command="{Binding RemoveRequirements}" />
+                <Button Content="No need to find" Padding="10,4" Margin="0,0,8,0" Command="{Binding Unlock}" />
+                <Button Content="Reset" Padding="10,4" ToolTip="Positions are reset with their own button." Command="{Binding ResetMany}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="11"
+                   Text="Each level (I, II, III) and upgrade has its own stats and requirements. Many enemy groups use the first Melee Stance, so changes to it can help them too. Click 'Apply to game' (bottom left) when you are done." />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

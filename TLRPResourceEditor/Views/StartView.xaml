@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="TLRPResourceEditor.Views.StartView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TLRPResourceEditor.Views"
+             xmlns:viewModels="clr-namespace:TLRPResourceEditor.ViewModels"
+             xmlns:Custom="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
+             DataContext="{Binding Start, Source={x:Static viewModels:MainWindowViewModel.Instance}}"
+             Height="705" Width="1010">
+  <Grid Background="#FFF2F5F8">
+    <Border BorderThickness="1" HorizontalAlignment="Left" Height="175" Margin="10,8,0,0" VerticalAlignment="Top" Width="505" Background="#FFFFFFFF">
+      <Grid>
+        <Rectangle HorizontalAlignment="Left" Height="1" Margin="0,25,0,0" Stroke="#FF17A2B8" VerticalAlignment="Top" Width="766" />
+        <Label Content="Game folder and language" HorizontalAlignment="Left" VerticalAlignment="Top" Width="503" FontWeight="Bold" />
+        <ComboBox HorizontalAlignment="Left" Margin="159,106,0,0" VerticalAlignment="Top" Width="143" ItemsSource="{Binding LanguageList}" SelectedItem="{Binding SelectedLanguage}" IsEnabled="{Binding Changes.Enabled}" />
+        <Label Content="Language" HorizontalAlignment="Left" Margin="10,106,0,0" VerticalAlignment="Top" />
+        <Label Content="Game folder" HorizontalAlignment="Left" Margin="10,46,0,0" VerticalAlignment="Top" Width="113" />
+        <Button HorizontalAlignment="Right" Margin="0,46,20,0" VerticalAlignment="Top" Width="30" Height="30" Style="{DynamicResource MetroCircleButtonStyle}" HorizontalContentAlignment="Center" Command="{Binding EnterNewTLRPath}" IsEnabled="{Binding Changes.Enabled}">
+          <Canvas Width="20" Height="20" Clip="F1 M0,0 L76,0 L76,76 L0,76 L0,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Path Width="14" Height="12" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="4,3,0,0" Stretch="Fill" Fill="{DynamicResource BlackBrush}" Data="F1 M19,50 L28,34 L63,34 L54,50 L19,50 M19,28.0001 L35,28 C36,25 37.4999,24.0001 37.4999,24.0001 L48.75,24 C49.3023,24 50,24.6977 50,25.25 L50,28 L53.9999,28.0001 L53.9999,32 L27,32 L19,46.4 L19,28.0001" />
+          </Canvas>
+        </Button>
+        <TextBlock HorizontalAlignment="Left" Margin="159,38,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="271" Height="49" Text="{Binding CookedPcPath}" />
+      </Grid>
+    </Border>
+    <Border BorderThickness="1" Height="506" Margin="10,191,9,0" VerticalAlignment="Top" Background="#FFFFFFFF">
+      <Border.Resources>
+        <Style x:Key="Group" TargetType="Border">
+          <Setter Property="BorderBrush" Value="#FFD5DCE4" />
+          <Setter Property="BorderThickness" Value="1" />
+          <Setter Property="Background" Value="#FFF8FAFC" />
+          <Setter Property="Padding" Value="10,6,10,8" />
+          <Setter Property="Margin" Value="0,0,10,0" />
+        </Style>
+        <Style x:Key="GroupTitle" TargetType="TextBlock">
+          <Setter Property="FontWeight" Value="SemiBold" />
+          <Setter Property="Foreground" Value="#FF0E6B7D" />
+          <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="GroupHint" TargetType="TextBlock">
+          <Setter Property="FontSize" Value="11" />
+          <Setter Property="Foreground" Value="#FF6B7785" />
+          <Setter Property="TextWrapping" Value="Wrap" />
+          <Setter Property="Margin" Value="0,6,0,0" />
+        </Style>
+        <Style x:Key="Btn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+          <Setter Property="controls:ControlsHelper.ContentCharacterCasing" Value="Normal" />
+          <Setter Property="Margin" Value="0,0,6,0" />
+          <Setter Property="Padding" Value="10,3" />
+        </Style>
+      </Border.Resources>
+      <DockPanel Margin="12,0,12,12">
+        <Label DockPanel.Dock="Top" Content="Your changes and mod files" FontWeight="Bold" Margin="-12,0,0,0" />
+        <Rectangle DockPanel.Dock="Top" Height="1" Margin="-12,0,-12,8" Stroke="#FF17A2B8" />
+
+        <Grid DockPanel.Dock="Top" IsEnabled="{Binding Changes.Enabled}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+
+          <!-- 1. Put the changes into the game -->
+          <Border Grid.Column="0" Style="{StaticResource Group}">
+            <StackPanel>
+              <TextBlock Text="1. Apply to the game" Style="{StaticResource GroupTitle}" />
+              <Button Content="Apply to game" Style="{DynamicResource AccentedSquareButtonStyle}" controls:ControlsHelper.ContentCharacterCasing="Normal"
+                      Padding="10,4" HorizontalAlignment="Left" Command="{Binding ExportChangesets}"
+                      ToolTip="Writes all changes into the game's Binaries\winmm.dll (the old one is kept as a backup)." />
+              <TextBlock Style="{StaticResource GroupHint}" Text="Start the game afterwards to play with your changes." />
+              <Expander Header="Advanced" Margin="0,6,0,0" Padding="2" controls:ControlsHelper.ContentCharacterCasing="Normal">
+                <StackPanel>
+                  <Button Content="Apply as optimized file" Style="{StaticResource Btn}" HorizontalAlignment="Left" Command="{Binding ExportOptimized}"
+                          ToolTip="Same as Apply, but merges neighbouring changes into a smaller file. The CSV list then shows merged values as one line." />
+                </StackPanel>
+              </Expander>
+            </StackPanel>
+          </Border>
+
+          <!-- 2. Share / keep -->
+          <Border Grid.Column="1" Style="{StaticResource Group}">
+            <StackPanel>
+              <TextBlock Text="2. Mod files (share or keep your changes)" Style="{StaticResource GroupTitle}" />
+              <WrapPanel>
+                <Button Content="Load..." Style="{StaticResource Btn}" Command="{Binding LoadModFile}"
+                        ToolTip="Open a .tlrmod file, or a winmm.dll / winmm.dll backup made by this editor. You can merge it with your current changes or replace them." />
+                <Button Content="Save..." Style="{StaticResource Btn}" Command="{Binding SaveModFile}"
+                        ToolTip="Save all current changes as a .tlrmod file that others can load." />
+                <Button Content="Export list as CSV..." Style="{StaticResource Btn}" Command="{Binding ExportCsv}"
+                        ToolTip="Write a readable list of every change, e.g. &quot;Emma: 1st focus question BR&quot;, for reviewing or posting." />
+              </WrapPanel>
+              <TextBlock Style="{StaticResource GroupHint}" Text="Load accepts .tlrmod files and winmm.dll files. The game's installed winmm.dll is loaded automatically when the editor starts." />
+            </StackPanel>
+          </Border>
+
+          <!-- 3. Enemy BR in bulk -->
+          <Border Grid.Column="2" Style="{StaticResource Group}">
+            <StackPanel>
+              <TextBlock Text="3. Enemy BR spreadsheet" Style="{StaticResource GroupTitle}" />
+              <WrapPanel>
+                <Button Content="Export..." Style="{StaticResource Btn}" Command="{Binding ExportBrTemplate}"
+                        ToolTip="Write every enemy unit's BR ranges (default, second, third, bonus, max) to a CSV you can edit in Excel." />
+                <Button Content="Import..." Style="{StaticResource Btn}" Command="{Binding MassImportBR}"
+                        ToolTip="Load an edited BR spreadsheet (.csv) or an old .br.py file." />
+              </WrapPanel>
+              <TextBlock Style="{StaticResource GroupHint}" Text="Export, edit the numbers in Excel, then Import." />
+            </StackPanel>
+          </Border>
+
+          <!-- Clear: kept apart so it is not hit by accident -->
+          <StackPanel Grid.Column="3" VerticalAlignment="Bottom">
+            <Button Content="Clear all changes" Style="{StaticResource Btn}" Margin="0" Foreground="#FFC0392B" Command="{Binding ClearAllChanges}"
+                    ToolTip="Remove every change from the editor (asks first). The game is not touched until you Apply." />
+          </StackPanel>
+        </Grid>
+
+        <TextBlock DockPanel.Dock="Top" Margin="2,8,0,4" TextWrapping="Wrap" Foreground="#FF12839A" Text="{Binding ModStatus}" />
+        <ListBox VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" BorderThickness="1" BorderBrush="#FFD5DCE4"
+                 ItemsSource="{Binding ChangesListView}" IsEnabled="{Binding Changes.Enabled}" />
+      </DockPanel>
+    </Border>
+    <Border BorderThickness="1" HorizontalAlignment="Right" Height="175" Margin="0,8,9,0" VerticalAlignment="Top" Width="480" Background="#FFFFFFFF">
+      <Grid>
+        <Rectangle HorizontalAlignment="Stretch" Height="1" Margin="0,25,0,0" Stroke="#FF17A2B8" VerticalAlignment="Top" />
+        <Label Content="Game speed" HorizontalAlignment="Stretch" VerticalAlignment="Top" FontWeight="Bold" />
+        <Label Content="Player Speed" HorizontalAlignment="Left" Margin="10,46,0,0" VerticalAlignment="Top" Width="83" />
+        <controls:NumericUpDown HasDecimals="True" InterceptManualEnter="True" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="25" Maximum="500" Interval="25" Height="20" Margin="108,46,0,0" Width="100" StringFormat="N1" Value="{Binding Changes.Speed, FallbackValue=100}" IsEnabled="{Binding Changes.Enabled}" />
+        <Label Content="%" HorizontalAlignment="Left" Margin="206,46,0,0" VerticalAlignment="Top" />
+        <Label Content="Battle Turbo" HorizontalAlignment="Left" Margin="10,86,0,0" VerticalAlignment="Top" Width="83" />
+        <controls:NumericUpDown HasDecimals="True" HorizontalAlignment="Left" VerticalAlignment="Top" Minimum="25" Maximum="500" Interval="1" Height="20" Margin="108,86,0,0" Width="100" Value="{Binding Changes.BattleSpeed}" IsEnabled="{Binding Changes.Enabled}" />
+        <Label Content="%" HorizontalAlignment="Left" Margin="206,86,0,0" VerticalAlignment="Top" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

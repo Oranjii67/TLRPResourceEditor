@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<controls:MetroWindow x:Class="TLRPResourceEditor.MainWindow"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                      xmlns:system="clr-namespace:System;assembly=mscorlib"
+                      xmlns:controls="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+                      xmlns:local="clr-namespace:TLRPResourceEditor"
+                      xmlns:Views="clr-namespace:TLRPResourceEditor.Views"
+                      xmlns:ViewModels="clr-namespace:TLRPResourceEditor.ViewModels"
+                      ResizeMode="CanMinimize"
+                      Icon="Resources/David.jpg"
+                      TextOptions.TextFormattingMode="Display"
+                      DataContext="{x:Static ViewModels:MainWindowViewModel.Instance}"
+                      WindowTitleBrush="#FF14202B" NonActiveWindowTitleBrush="#FF14202B" TitleCaps="False"
+                      BorderBrush="#FF14202B" BorderThickness="1" EnableDWMDropShadow="True" WindowStartupLocation="CenterScreen"
+                      Title="The Last Remnant Editor  3.0.4beta" Height="800" Width="1230">
+    <controls:MetroWindow.Resources>
+      <!-- An entry of the side menu -->
+      <Style x:Key="MenuEntry" TargetType="RadioButton">
+        <Setter Property="GroupName" Value="Menu" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="RadioButton">
+              <Border x:Name="Row" Background="Transparent" Height="32">
+                <DockPanel>
+                  <Rectangle x:Name="Bar" DockPanel.Dock="Left" Width="4" Fill="Transparent" />
+                  <TextBlock x:Name="Symbol" DockPanel.Dock="Left" Width="40" TextAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#FF8FA9B5" Text="{Binding Icon}" />
+                  <TextBlock x:Name="Label" VerticalAlignment="Center" FontSize="13.5" Foreground="#FFD5DEE6" Text="{Binding Title}" />
+                </DockPanel>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Row" Property="Background" Value="#FF22323F" />
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="Row" Property="Background" Value="#FF2A3D4C" />
+                  <Setter TargetName="Bar" Property="Fill" Value="#FF17A2B8" />
+                  <Setter TargetName="Symbol" Property="Foreground" Value="#FF5CD3E5" />
+                  <Setter TargetName="Label" Property="Foreground" Value="White" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <DataTemplate x:Key="MenuPage">
+        <RadioButton Style="{StaticResource MenuEntry}" IsChecked="{Binding IsSelected, Mode=TwoWay}" ToolTip="{Binding About}" />
+      </DataTemplate>
+    </controls:MetroWindow.Resources>
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="212" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <!-- side menu -->
+      <DockPanel Grid.Column="0" Background="#FF1B2A36" LastChildFill="True">
+        <Border DockPanel.Dock="Bottom" Background="#FF14202B" Padding="12,10,12,12">
+          <StackPanel>
+            <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="White" Text="{Binding ApplyText}" />
+            <TextBlock Margin="0,1,0,8" FontSize="12" Text="{Binding ApplyNote}">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Foreground" Value="#FF8FA9B5" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsWaiting}" Value="True">
+                      <Setter Property="Foreground" Value="#FFFFB03B" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+            <Button Style="{StaticResource MainButton}" Content="Apply to game" Command="{Binding Start.ExportChangesets}" ToolTip="Puts all your changes into the game. The previous version is kept as a backup. Restart the game afterwards." />
+          </StackPanel>
+        </Border>
+        <StackPanel>
+          <ContentControl Margin="0,10,0,0" Focusable="False" Content="{Binding HomePage}" ContentTemplate="{StaticResource MenuPage}" />
+          <ItemsControl Focusable="False" ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Margin="0,10,0,0">
+                  <TextBlock Margin="16,0,0,3" FontSize="11" FontWeight="SemiBold" Foreground="#FF6F8796" Text="{Binding Title}" />
+                  <ItemsControl Focusable="False" ItemsSource="{Binding Pages}" ItemTemplate="{StaticResource MenuPage}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ContentControl Margin="0,14,0,0" Focusable="False" Content="{Binding ChangesPage}" ContentTemplate="{StaticResource MenuPage}" />
+        </StackPanel>
+      </DockPanel>
+
+      <!-- page -->
+      <DockPanel Grid.Column="1" Background="#FFF2F5F8">
+        <Grid DockPanel.Dock="Top" Height="56" Background="White">
+          <StackPanel Margin="14,6,0,0">
+            <TextBlock FontSize="19" FontWeight="SemiBold" Foreground="#FF14202B" Text="{Binding Page.Title}" />
+            <TextBlock Margin="0,1,0,0" FontSize="12.5" Foreground="#FF6B7785" Text="{Binding Page.About}" />
+          </StackPanel>
+          <TextBlock HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,16,0" FontSize="12" Foreground="#FF12839A" Text="{Binding Page.Saving}" />
+          <Rectangle VerticalAlignment="Bottom" Height="1" Fill="#FFD5DCE4" />
+        </Grid>
+        <TabControl BorderThickness="0" Padding="0" SelectedIndex="{Binding CurrentControlIndex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+          <TabControl.Template>
+            <ControlTemplate TargetType="TabControl">
+              <Grid>
+                <TabPanel IsItemsHost="True" Visibility="Collapsed" />
+                <ContentPresenter ContentSource="SelectedContent" />
+              </Grid>
+            </ControlTemplate>
+          </TabControl.Template>
+          <TabItem>
+            <Views:HomeView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:EnemyView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:UnitView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:GuestUnionView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:EquipmentView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:EquipmentFocusView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:ArtStatsView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:FormationsView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:StatusEffectsView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:FieldEffectsView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:SaveEditorView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:WorldMapView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+          <TabItem>
+            <Views:StartView HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </TabItem>
+        </TabControl>
+      </DockPanel>
+    </Grid>
+</controls:MetroWindow>
