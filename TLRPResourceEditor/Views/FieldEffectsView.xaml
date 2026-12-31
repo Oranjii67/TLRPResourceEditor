@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="TLRPResourceEditor.Views.FieldEffectsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:viewModels="clr-namespace:TLRPResourceEditor.ViewModels"
+             xmlns:controls="http://metro.mahapps.com/winfx/xaml/controls"
+             Height="705" Width="1010">
+  <UserControl.DataContext>
+    <viewModels:FieldEffectsViewModel />
+  </UserControl.DataContext>
+  <Grid Background="#FFF2F5F8">
+    <Border BorderThickness="1" Background="#FFFFFFFF" Margin="10,10,10,0" VerticalAlignment="Top">
+      <StackPanel Margin="10,4,10,14">
+        <TextBlock Margin="0,2,0,6" FontWeight="Bold" Text="Effects on the field map: length in seconds" />
+        <Rectangle Height="1" Margin="-10,0,-10,10" Stroke="#FF17A2B8" />
+        <StackPanel IsEnabled="{Binding IsLoaded}">
+          <DockPanel Margin="0,4" Height="26">
+            <TextBlock Width="190" VerticalAlignment="Center" Foreground="#FF12839A" Text="Timeshift" />
+            <controls:NumericUpDown Width="100" Height="24" Minimum="0.5" Maximum="3600" Interval="1" StringFormat="0.0" Value="{Binding Timeshift}" />
+            <TextBlock Width="110" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="Gray" Text="original 7.1" />
+            <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="How long time stays slowed after Rush starts a Timeshift." />
+          </DockPanel>
+          <DockPanel Margin="0,4" Height="26">
+            <TextBlock Width="190" VerticalAlignment="Center" Foreground="#FF12839A" Text="Timeshift refill" />
+            <controls:NumericUpDown Width="100" Height="24" Minimum="0.5" Maximum="3600" Interval="1" StringFormat="0.0" Value="{Binding Refill}" />
+            <TextBlock Width="110" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="Gray" Text="original 14.3" />
+            <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="How long the empty Timeshift gauge takes to fill up again." />
+          </DockPanel>
+          <DockPanel Margin="0,4" Height="26">
+            <TextBlock Width="190" VerticalAlignment="Center" Foreground="#FF12839A" Text="Provoke Aura (aggression)" />
+            <controls:NumericUpDown Width="100" Height="24" Minimum="0.5" Maximum="3600" Interval="1" StringFormat="0.0" Value="{Binding Provoke}" />
+            <TextBlock Width="110" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="Gray" Text="original 20" />
+            <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Monsters that notice Rush become enraged and chase him." />
+          </DockPanel>
+          <DockPanel Margin="0,4" Height="26">
+            <TextBlock Width="190" VerticalAlignment="Center" Foreground="#FF12839A" Text="Charm Aura (charmed)" />
+            <controls:NumericUpDown Width="100" Height="24" Minimum="0.5" Maximum="3600" Interval="1" StringFormat="0.0" Value="{Binding Charm}" />
+            <TextBlock Width="110" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="Gray" Text="original 20" />
+            <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Monsters that notice Rush become charmed." />
+          </DockPanel>
+          <DockPanel Margin="0,4" Height="26">
+            <TextBlock Width="190" VerticalAlignment="Center" Foreground="#FF12839A" Text="Terrify Aura (fear)" />
+            <controls:NumericUpDown Width="100" Height="24" Minimum="0.5" Maximum="3600" Interval="1" StringFormat="0.0" Value="{Binding Terrify}" />
+            <TextBlock Width="110" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="Gray" Text="original 20" />
+            <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Monsters that notice Rush cower." />
+          </DockPanel>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+          <Button Content="Save to game files" Padding="14,6" Margin="0,0,8,0" Command="{Binding Save}" />
+          <Button Content="Restore originals" Padding="14,6" Margin="0,0,8,0" Command="{Binding Restore}" ToolTip="Puts the backed-up PLAN.u and PLANStartup.u back." />
+          <Button Content="Reload" Padding="14,6" Command="{Binding Reload}" ToolTip="Reads the lengths from the game files again." />
+        </StackPanel>
+        <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding Status}">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Foreground" Value="Gray" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsError}" Value="True">
+                  <Setter Property="Foreground" Value="#FFC0392B" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+        <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Foreground="Gray" FontSize="11"
+                   Text="This page changes two game files (PLAN.u and PLANStartup.u in RushGame\CookedPC) instead of winmm.dll, because these lengths are not in the battle data. 'Apply to game', mod files and 'Clear all changes' on the Start tab do not include them. The originals are kept next to them as .backup files. Close the game before saving." />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

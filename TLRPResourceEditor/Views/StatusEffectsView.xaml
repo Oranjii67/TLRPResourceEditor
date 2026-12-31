@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="TLRPResourceEditor.Views.StatusEffectsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:viewModels="clr-namespace:TLRPResourceEditor.ViewModels"
+             Height="705" Width="1010">
+  <UserControl.DataContext>
+    <viewModels:StatusEffectsViewModel />
+  </UserControl.DataContext>
+  <UserControl.Resources>
+    <Style x:Key="StatusGrid" TargetType="DataGrid">
+      <Setter Property="AutoGenerateColumns" Value="False" />
+      <Setter Property="CanUserAddRows" Value="False" />
+      <Setter Property="CanUserDeleteRows" Value="False" />
+      <Setter Property="CanUserSortColumns" Value="False" />
+      <Setter Property="HeadersVisibility" Value="Column" />
+      <Setter Property="GridLinesVisibility" Value="Horizontal" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="#ccc" />
+      <Setter Property="SelectionMode" Value="Single" />
+    </Style>
+  </UserControl.Resources>
+  <Grid Background="#FFF2F5F8">
+    <CheckBox Content="Show only statuses with a fixed duration" Margin="10,14,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" IsChecked="{Binding OnlyWithDuration}" />
+    <TextBlock Margin="300,12,10,0" VerticalAlignment="Top" TextWrapping="Wrap" Foreground="Gray" FontSize="11"
+               Text="Duration = turns the status lasts (0 = no fixed length). Double-click a Duration cell to edit. Names are the game's own. Click 'Apply to game' (bottom left) when you are done." />
+
+    <Border BorderThickness="1" HorizontalAlignment="Left" Height="330" Margin="10,50,0,0" VerticalAlignment="Top" Width="990" Background="#FFFFFFFF">
+      <Grid>
+        <Label Content="Union statuses (affect a whole union: paralysis, poison, curse, decoy, morale, buffs/debuffs...)" VerticalAlignment="Top" FontWeight="Bold" />
+        <Rectangle Height="1" Margin="0,25,0,0" Stroke="#FF17A2B8" VerticalAlignment="Top" />
+        <DataGrid Style="{StaticResource StatusGrid}" Margin="8,32,8,8" ItemsSource="{Binding UnionView}">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Row" Binding="{Binding Row}" IsReadOnly="True" Width="45" />
+            <DataGridTextColumn Header="Status" Binding="{Binding Name}" IsReadOnly="True" Width="300" />
+            <DataGridTextColumn Header="Duration (turns)" Binding="{Binding Duration, UpdateSourceTrigger=LostFocus}" Width="110" />
+            <DataGridTextColumn Header="Effect (from flags)" Binding="{Binding Behaviour}" IsReadOnly="True" Width="*" />
+            <DataGridTextColumn Header="name id" Binding="{Binding NameId}" IsReadOnly="True" Width="60" />
+            <DataGridTextColumn Header="help id" Binding="{Binding HelpId}" IsReadOnly="True" Width="60" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
+    </Border>
+
+    <Border BorderThickness="1" HorizontalAlignment="Left" Height="310" Margin="10,387,0,0" VerticalAlignment="Top" Width="990" Background="#FFFFFFFF">
+      <Grid>
+        <Label Content="Unit statuses (affect one unit: petrification, burned, frozen, blacked out...)" VerticalAlignment="Top" FontWeight="Bold" />
+        <Rectangle Height="1" Margin="0,25,0,0" Stroke="#FF17A2B8" VerticalAlignment="Top" />
+        <DataGrid Style="{StaticResource StatusGrid}" Margin="8,32,8,8" ItemsSource="{Binding UnitView}">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Row" Binding="{Binding Row}" IsReadOnly="True" Width="45" />
+            <DataGridTextColumn Header="Status" Binding="{Binding Name}" IsReadOnly="True" Width="300" />
+            <DataGridTextColumn Header="Duration (turns)" Binding="{Binding Duration, UpdateSourceTrigger=LostFocus}" Width="110" />
+            <DataGridTextColumn Header="Effect (from flags)" Binding="{Binding Behaviour}" IsReadOnly="True" Width="*" />
+            <DataGridTextColumn Header="name id" Binding="{Binding NameId}" IsReadOnly="True" Width="60" />
+            <DataGridTextColumn Header="help id" Binding="{Binding HelpId}" IsReadOnly="True" Width="60" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>
