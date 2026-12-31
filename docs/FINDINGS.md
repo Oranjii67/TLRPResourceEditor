@@ -29,8 +29,8 @@
 | Timeshift/charm/fear/aggression length (P5) | `battle_status_unit`, `battle_status_union`, `battle_status_set` | Table – likely feasible |
 | Add roaming monsters (P6), event encounters, spawn conditions | map `*_DATA_000.upk` (`Models/Map.cs`) | Editing existing: medium. Adding: hard |
 | Starting arts/class/BR/stats | `unit_characters`, `unit_growth_skill`, `unit_growth_preset_param_lv`, table 257 | Partly done |
-| Weapon/accessory effects & stats | `equipment_data` (127), `define_eqbind_effect` | Stats done; effects to map |
-| Enemy drops & rates | `unit_battle_monster` (259), `define_battle_sys_drop_max`, `item_mons` | To map |
+| Weapon/accessory effects & stats | `equipment_data` (127), `battle_specials_impress` (84) | **Built 2026-12-31**, in-game test pending |
+| Enemy drops & rates | `unit_battle_monster` (259), `define_battle_sys_idodds` (98) | **Built 2026-12-31**, in-game test pending |
 | Arts stats | `battle_action_data`, `battle_action_rank`, `unit_action_*` | Table – feasible |
 | Formations | `battle_jin_data`, `battle_jin_formation` | Table – feasible |
 | Disable auto weapon upgrade / manual equip for non-Rush | `unit_growth_aim_weapon` or exe | Unknown |
@@ -51,7 +51,7 @@
   instead of using the change list. It also writes BaseRank as 4 bytes although the field is 1 byte.
 
 ## Save editor (built 2026-11-11)
-- Saves: `%OneDrive%\Documents\My Games\The last remnant\RushGame\Save\savegameNN` (this PC).
+- Saves: `%OneDrive%\Documents\My Games\The last remnant\RushGame\Save\savegameNN`.
 - Table 245 `t_unit_param` at 0x3D9CC, 404 rows × 420 bytes, row = table-260 row. **Packed** layout (no padding),
   `km_add_impress` is 11 shorts. Verified offsets (row-relative): is_appear 0, party_member 1, union 8, class 9,
   HP level 18 / base(x100,int32) 19 / now(int16) 23, AP 29/30/34, AP charge base 36 now 38,
@@ -125,10 +125,11 @@
 - Table 85 `battle_status_union` @ 0x6A2699, table 87 `battle_status_unit` @ 0x6A7EF0 (US; usual language delta),
   64 rows × 80 bytes: +0 namen, +2 help, **+8 km_count = duration in turns**, +60.. behaviour flags.
 - Durations in the game data: union 3 turns (provoke, no-deadlock, 14 stat buffs/debuffs), 5 turns (rows 5,6);
-  unit: Enthralled 7, rows 9-12 = 9, several 1-turn effects. 0 = no fixed length (morale levels, paralysis...).
-- Names: unit rows 0-58 via word_battle_status (file run @0x306472, 60 entries, entry = namen). Union rows have
-  namen 65-128 which point past that run → labelled by behaviour flags (row 19 = provoke/aggression:
-  union_logic_come_target; row 13 = enthralled union: act_target_change). Not confirmed in-game.
+  unit: Petrification 7, rows 9-12 (Burned/Shocked/Frozen/Acid Burn) = 9, several 1-turn effects. 0 = no fixed length (morale levels, paralysis...).
+- **Names corrected 2026-12-31**: the status word table starts at 0x3038C0 (129 entries, km_namen = index). Unit rows = entry row+1,
+  union rows = entry row+65. The earlier names were shifted (unit row 8 "Enthralled" is really Petrification; Paralyzed/Silenced/
+  Poisoned/Cursed/Enthralled/Decoy are UNION rows 5/6/7/11/13/19). Decoy (row 19, 3 turns) = aggression.
+  Union Enthralled (row 13) has duration 0, so **charm length is NOT set by km_count**; where it comes from is still open.
 - **"Timeshift" is the slow-motion command feature** ("Press = to Timeshift, slowing the flow of time"), not a
   status; its length is not in these tables (likely exe/UE3 config). "Fear" has no status row named so; possibly
   morale-related or an art ("Terrify Aura" exists as an art name). Ask the poster what they mean.
@@ -136,7 +137,7 @@
 
 ## Bugs noticed
 - `Models/Equipment.cs` LoadData reads SortId/prices without adding the row offset (wrong values; display only).
-- `Models/Monster.cs` ~L120–127: the "modified" check looks at `entry_monster_union` instead of `unit_battle_monster`.
+- (fixed 2026-12-31) `Models/Monster.cs`: the "modified" check looked at the wrong table, so loaded mods were not highlighted.
 - `Changesets.OptimizedFreeze` writes 0xFF in header byte 7, but `Unfreeze` requires 0 → optimized DLLs can't be re-imported.
 - `Files.CalculateOffsets` is unfinished; new tables need their offsets (pollyzoid's tlr-resources should document the table directory).
 
@@ -170,3 +171,169 @@
 - Shared sets: empty placeholders arts 0/1, magic 98, item 165 are used by 169/207/262 entries → editor locks them;
   mercenary sets shared by up to 25. Editor shows who shares a set and can switch a character to another set.
 - Offsets for 72/255/256 added to all 6 languages with the usual per-language delta.
+
+## Weapon/accessory effects - built 2026-12-31 (in-game test pending)
+- The .upk stores each table's column list (id, offset, count, min, max, type, name, linked tables) in front of its rows, so
+  layouts can be read from the file itself. Row labels (8 bytes each) follow, then the rows.
+- **Table 84 battle_specials_impress** @ 0x67A75D (US, usual language delta), 1185 rows x 132 bytes (the tabledump layout gives 130;
+  rows are padded to 132). All rows match the tabledump. +0 km_namen = text shown in game (word table 33 "Special Elements",
+  @0x2CDF38), +4.. about 110 properties (see Fields in Models/EquipmentEffect.cs). Row 0 = no effect.
+- Item -> effect: table 127 +40 km_add_impress = row of table 84. 451 rows are used by items, many shared (e.g. [Weapon] + 5: 57 items);
+  61 of them also by battle arts (table 72) or formations (table 78).
+- "Make own copy" uses empty placeholder rows (labels st_unit_effect/st_union_effect, rows 719-773 and 783-837 without text): 90 free.
+- Item-only settings in table 127: +38 damage type (row of table 83; grades 20/50/100), +44 ushort element bits (1 flame, 2 thunder,
+  4 frost, 8 acid, 16 venom, 0x4000 unknown (3 items), 0x8000 instakill), +48 km_set_status = row of table 317 (each row sets one status; -1 none).
+  Checked against the game's own weapons: ice blades = Frozen, acid blades = Acid Burn, "Instakill" text = bit 0x8000.
+- Some effect texts are labels only (e.g. "Extremely Rare", "Petrify"): the behaviour comes from +44/+48.
+- Headless test OK (edit, own copy, reset, save/reload mod; only the intended bytes change).
+- Source before this change: backup_original/src_before_effects.
+
+## P5 re-read 2026-12-31: probably FIELD effects, not battle statuses
+- Game help text (US .upk ~0x2490A0, harvesting "alert" events): "Rush is covered in a Terrify Aura / Charm Aura / Provoke Aura".
+  Labels at 0x4083E0-0x408900: Provoke Aura, Charm Aura, Terrify Aura, and monster states Aggressive, Cowering, Vehement, Slow, Immobilized.
+  So the bounty "timeshift / charmed / fear / aggression effect length" = Timeshift + Charm / Terrify / Provoke auras on the field map
+  (inferred from the wording; poster has not confirmed).
+- No column in the 320 battle tables holds these lengths. **Found 2026-12-31 in the script packages** (RushGame/CookedPC/*.u, UE3 v507/11,
+  LZO1X-compressed; offsets below are in the unpacked file):
+  - Timeshift = "SpecialRun". Gauge 1.0; `PLANStartup.u` Default__PlanRushPlayerController: fSpecialRunStaminaDec 0.14/s @0x14FEF (= 7.1 s),
+    fSpecialRunStaminaHeal 0.07/s @0x1500B (= 14.3 s refill). DefaultGame.ini uses PLANStartup.PlanGameInfo -> this controller.
+    RushGame.u RushPlayerController has 0.1/0.2, but these are overridden and not used.
+  - Auras: `PLAN.u` PlanFieldAI_Actor.Gather_Accident_Enemy: Target_PC.AddBadCond(10|11|12, 20.0) @0x3D787/0x3D7A5/0x3D7C3.
+    10 = Provoke (monsters -> State_of_Berserk), 11 = Charm (State_of_Charm), 12 = Terrify (cower). Applied to monsters in Player_Smell_Check.
+    The length is how long Rush carries the aura; a monster already affected keeps its state until it loses him.
+- winmm.dll only patches battle tables, so the **Field Effects tab** (Models/FieldEffects.cs, Data/ScriptPackage.cs) patches the two .u files
+  itself (originals kept as *.u.backup). Not part of .tlrmod files. Tests on copies OK; not tested in-game: does the game accept the changed files?
+- The old Status Effects tab is now called "Battle Statuses" (tables 85/87); probably not what P5 asks for.
+- PLAN.u also has the field monster AI (spawn, roam, chase, respawn) - useful for P6 / spawn conditions.
+
+## Enemy drops - built 2026-12-31 (in-game test pending)
+- Table 259 unit_battle_monster (208 B/row, all 2344 rows match the tabledump): +140 gold (uint16), then slots
+  Always +144, Common +152, Uncommon +160, Rare +168, Very rare +176: item (int32 = table<<16 | row, -1 none), +4 item LEVEL (int8), +5 amount.
+  Weekly +184 / Daily +196: item, +4 level, +5 amount, +6 own chance %, +8 magazine needed (int16, key item row: 226-255 "<family> Weekly",
+  256-285 "The Daily <family>"). The old view showed the level as "chance".
+- Item tables: 127 equipment, 137 consumables, 138 components, 139 captured monsters, 136 key items (2 monsters only).
+  Level used by the game: 99 for everything except weapons/shields (0).
+- **Rates**: table 98 define_battle_sys_idodds @ 0x6AD0C1 (US, usual delta), 32 rows x 16 B: +0 chain, +2 exp bonus, +4 enemies defeated for next
+  level, +6..+9 common/uncommon/rare/very rare %, +10 bonus rolls, +11 bonus items, +12 gold % (uint16). Base 45/30/15/3 = Fandom wiki "Monster Drops".
+- What captured monsters split into is separate (table 139 item1-4, num, odds); not in the editor.
+- Source before this change: backup_original/src_before_drops.
+
+## Arts stats (bounty "Ability to modify arts", 120K)
+
+Table 72 `battle_action_data`, 0x5F5537 (US), 2760 rows x 164 bytes. One row per art, tier (I-V) and version. All numeric columns match pollyzoid's tabledump. New files: `Models/BattleArt.cs`, `ViewModels/ArtStatsViewModel.cs`, `Views/ArtStatsView.xaml` (tab "Arts").
+
+| Offset | Column | Shown as |
+|---|---|---|
+| 12 i16 | sub_category (table 68) | group filter: styles, mystic schools, items, Weapon Arts 21, Unique Arts 22, Monster 23/24 |
+| 18 u16 / 20 i8 / 21 i8 | skill_type / skill_lv / skill_arts_direction | same art / tier / version |
+| 66 i16 | add_attribute (table 83, -1 = weapon's) | Damage type |
+| 68 i16 | add_impress (table 84) | Special effect |
+| 72 bits | internal_attr 1 flame, 2 thunder, 4 frost, 8 acid, 16 venom | Element |
+| 76 / 78 i16 | set_status (table 317) / reset_status (table 318) | Inflicts / Removes status |
+| 83 / 84 / 85 u8 | cost_ct / cost_ap / act_range | Time cost / AP cost / Range |
+| 86, 88, 90, 92 | use_item1, num, use_item2, num (table 137) | Uses item |
+| 94 u16 | physics_power | Knockback force |
+| 97 / 98 / 99 u8 | at_power / at_index / logic_power | Power / Power index / AI weight |
+| 100 / 101 / 102 u8 | cr_rate / rg_rate / at_rate | Critical chance / RG rate / Effect chance |
+| 104 u16 | moral_index | Morale change |
+| 126-130 u8 | hit01-05_dmgrate | Damage per hit % |
+
+Not confirmed in game: the meaning of at_rate (effect chance: 100 on buffs and cures, 20-50 on ailments), cost_ct, logic_power, at_index and rg_rate is read from the column names and values.
+Status sets 37-50 (317) and 37-40 (318) combine several statuses.
+
+## Formations (bounty "Ability to modify formations", 120K) - built 2026-12-31 (in-game test pending)
+
+New files: `Models/BattleFormation.cs`, `ViewModels/FormationsViewModel.cs`, `Views/FormationsView.xaml` (tab "Formations").
+
+**Table 78 `battle_jin_data`**, 0x66D1AD (US), 346 rows x 72 bytes, one row per level (I-III) and upgrade. All rows match pollyzoid's tabledump.
+
+| Offset | Column | Meaning |
+|---|---|---|
+| 0 i16 | namen | word table "Formation" (31) |
+| 4 / 5 u8 | jin_type / jin_lv | family (all upgrades of a line share it) / level 1-9 |
+| 6 u8 | argument | 1 = rows 303-332 and 345: enemies, guests, summons |
+| 8 i32 | need_daiji | key item that unlocks it (table 136 row, 306 = Melee Stance) |
+| 12-24 u8 | need_hero01-13 | members needed: Special, Not Special, The Seven, Male, Female, Mitra, Yama, Qsiti, Sovani, Physical, Mystic, Speed, Recovery |
+| 26 i16 | jin_formation | first of 5 rows in table 79 |
+| 28 i16 | selected_front_ratio | % chance the front rank is targeted (100 = all front, 0 = all back) |
+| 32 / 34 i16 | add_impress_1/2 | special effect (table 84), always equal; the editor writes both |
+| 36 + 7*member | butsu_ap, butsu_ac, mgc_ap, mgc_ac, str, int, spd | percentages, 100 = normal |
+
+Which traits a character has: table 264 `unit_emblem` (hero01-13), linked from table 262 `km_emblem_id`.
+
+**Table 79 `battle_jin_formation`**, 0x6742E8 (US), 490 rows x 4 bytes, 5 per shape. +0 rank (0 front, 1 back), +1 square on a 5x5 grid (high half = row, 0 = front; low half = column). All levels of a formation share a shape.
+
+The other languages use the same deltas as tables 72 and 84 (not checked against those files).
+Not confirmed in game: that swapping the unlock key item makes a formation selectable, and how the game picks a level when several qualify.
+Most rows of table 123 use formation 0 (Melee Stance), so editing it can affect enemies.
+
+## Adding roaming monsters (P6, "Ability to add roaming monsters to maps", 100K) - built 2026-12-31, CONFIRMED IN GAME 2026-12-31
+
+New files: `Data/LevelPackage.cs`, `Data/EnemySet.cs`, `Models/AddedMonsters.cs`, `ViewModels/AddMonstersViewModel.cs`, `Views/AreaDrawing.cs`, `Views/AddMonstersView.xaml` (tab "Add Monsters"). `ScriptPackage.Compress` packs a whole package.
+
+**How the game places monsters**
+- Level `MAP/FIELD/xxx/xxx_nnnn_MP1.tlr` holds markers: actors of class RushPawnFieldDummyE2s / E2l with `m_DummyID`, `Location` and two components.
+- `PLAN/MAP/FIELD/xxx/xxx_DATA_000.upk`, object `xxx_ene_set` = the monster list. Each marker takes the FIRST row with its area, its id and a true condition
+  (TLR.exe 0x11352390, called from 0x1161E9B0). One marker = one monster, so adding a monster needs a new marker and a new row.
+- The number of rows comes from the size of the row block (0x11648050), so the list can grow.
+
+**ene_set** (after a 32-byte property header): directory of (block, offset) pairs, 1 = columns (30), 2 = rows (80 bytes), 3 = texts, 4 = conditions.
+Row: +0 area text, +4 condition offset, +8 marker id, +12 model text, +16 enemy group (km_entry_id of table 123), +20 name,
++40/44/48/52 spawn/roam/action/trigger state names of PLAN.u PlanFieldAI_Enemy, +62/64 spawn range min/max, +66 respawn seconds.
+Conditions: 8-byte nodes {op, left, right, kind, int value}; op 1 =, 3 >, 4 >=, 5 <, 6 <=, 7 and, 8 or, 9 variable, 10 number.
+Variable kind 0 no. 0 = story progress; kind 6 no. 136/137/138 = the random "seeds" 0-99; kinds 3, 6, 7, 8 with numbers 4180+ = flags.
+
+**What the editor writes**
+- Ids 163-193 for new markers: no level of the game uses them (used: 1-162 and 194-250). Up to 31 per area.
+- Marker = copy of an existing marker of the level (3 exports), network index -1, added to Level.Actors. Texture2D, SoundNodeWave and StaticMesh
+  objects contain their own file position and are corrected. Places offered are the RushFieldPathNodeMove points, +37 units height.
+- Row = copy of one of the game's rows for that monster. Rows with rare/quest/special behaviour get Spawn/Roam/Action/Trigger_Basic(_Lift)_0.
+- Files are written directly (winmm.dll only patches battle tables), originals kept as `*.backup`. Not part of .tlrmod files.
+
+**Checked outside the game:** 250 monsters in 83 of 85 areas; 241,074 objects compared with an independent reader, only the intended bytes differ;
+removing everything gives back the original files byte for byte. Not possible: ESB_0101 (no walking paths), YFD_0101 (no usable marker).
+Confirmed in game 2026-12-31: 5 Imps [310] added to Blackdale area 0101; the changed level and list load and the user reports it works.
+This also shows the game accepts packages packed by `ScriptPackage` (LZO blocks without real compression), which the Field Effects tab uses too.
+Not confirmed in game: monsters from other maps (the model is looked up by name in one global table) and the 8 levels with embedded textures and sounds.
+
+## New interface - built 2026-12-31 (needs a build and a look)
+
+- Side menu instead of tabs (`ViewModels/MainWindowViewModel.cs`: NavPage/NavGroup; the TabControl is still there without headers, page order = the constants in that file), home page, Apply button always visible.
+- World map page (`Views/WorldMapView.xaml`, `Views/WorldMapDrawing.cs`, `ViewModels/WorldMapViewModel.cs`) replaces Maps and Add Monsters. New: swapping a game monster for another one.
+- Drawings: `Views/Charts.cs` (BrChart on Enemies, ArtFamily on Arts), colored percentages on Formations.
+- **Minimaps** (`Data/MiniMaps.cs`): `PLAN/FIELD_DATA/P_FIELD_DATA.upk`, object Data_map, 80 bytes per area: +0 name, +4 row of word table 49 "City Locations"
+  (area names, -1 = none), +16/+20 world X/Y of the upper left corner, +32/+36 size in world units (down, across), +40/+44 texture package and texture.
+  Textures are DXT1 in `PLAN/MAP/FIELD/xxx/xxx_0000_NV0.upk`. Screen right = world +Y, screen up = world +X. All 85 areas have one; other floors (NV2...) are not shown.
+- Swapped monsters: the row keeps its marker and condition; model, group, name and size come from the chosen monster. Normal rows also take its behaviour, rare and quest rows keep theirs.
+- Source before this change: backup_original/src_before_ui. No longer used: AddMonstersView, AddMonstersViewModel, AreaDrawing, MapSpawnView, MapSpawnViewModel.
+
+## Pictures of characters, enemies, weapons and items - built 2026-12-31 (needs a build and a look)
+
+Files: `Data/GamePackage.cs` (objects, properties, references into other packages), `Data/GameTexture.cs` (DXT1, DXT5, G8), `Data/GameModel.cs` (SkeletalMesh reader and a small
+software renderer), `Data/GamePictures.cs` (which picture belongs to what), `Views/Pictures.cs` (controls GameImage and ModelView). No game pictures are stored in the editor or the source:
+everything is read from the game folder when it is shown.
+
+- "Look" = row of table 262 (128 B): +8 mesh, **+12 km_material_id = color version**, **+108 km_face_id**. Table 259 / 260 +0 km_chara = that row.
+- `MENU/US/RES_FUNC_DAT_US.upk` lists number -> picture: face_menu and face_battle (0-153), face_battle_mons (1000-1106), icon_item (11-99), icon_skill, icon_emblem.
+- Pictures in `MENU/INTER`: MENU_9200_00 portraits 128x128, 9200_10 and 9200_51 narrow faces 128x32 (upper 24 rows used), 9100_00 icons 32x32, 9300_00 emblems.
+- A face picture is named after the model (me1v_1_mk0010_2 -> `CHR/MK0010_00_00.upk`). If the row's label holds a model code that has a file, that one is used.
+- Equipment (127): +4 km_primary_model = row of table 130 (98 weapon models, codes in GamePictures.cs), +6 color version, +16 km_icon. Models in `CHR/WA..WG, WK, WR_000000000.upk`.
+  Icon columns of the other item tables: 137, 138, 139 at +6; 136 at +8; arts (72) at +8.
+- SkeletalMesh v507: bounds, materials, origin, rotation, bones (48 B), depth, detail levels: sections (10 B: material, chunk, first index, triangles), indices (ushort),
+  3 bone lists, chunks: first vertex, rigid vertices (33 B), soft vertices (40 B): place 12 B, tangents 3 x 4 B, texture place 8 B, bones.
+- Color picture of a material = texture with "_DI" in its name from ReferencedTextures; holes come from following OpacityMask when BlendMode is not opaque.
+  Versions B-D of weapons are the A texture with a coat of metal (WEP_CV1-3), shown as a tint.
+- Checked outside Windows: all 2344 monster and 404 character rows have a face; all 1238 looks load a model; all 1185 weapon rows load a model (4 monster-only weapon models have none).
+  Models stand in their stored pose (arms out). 3 guest rows have no portrait, their narrow face is shown.
+- Source before this change: backup_original/src_before_pictures.
+
+## Enemies page: enemy -> groups, and "Change many" - built 2026-12-31 (needs a build and a look)
+
+- `Models/EnemyKinds.cs` (GroupPlaces, EnemyKind), `ViewModels/EnemyBrowserViewModel.cs`, `ViewModels/EnemyBulkViewModel.cs`. 2739 groups = 433 enemy names.
+- Where a group is used: the maps' monster lists (977 groups), otherwise the row's label (5 labels of 8 bytes per row, right before table 123):
+  QExxxx quest (338), EVxxxx story (318), DLC (56), mons_/uniq_mons/magic_square general entries (412), "@" no label (586), map code but not on a map (31), tests of the developers (18).
+- Battle rank belongs to the group's units (table 123); HP, stats, defenses, gold and drops belong to the monster entry (table 259), which several groups can share.
+- **Bug fixed (was in the original editor):** swapping, adding or removing a unit wrote the monster number as 4 bytes at +26 and so set the first BR range (+28/+29) to 0; it is 2 bytes.
+  Battle ranks now move along with their unit, and added units get theirs written.
+- Checked outside Windows: only the wanted bytes change, undo and "original numbers" give back the exact original, every monster entry is changed only once.
+- Source before this change: backup_original/src_before_groups.
